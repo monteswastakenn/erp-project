@@ -11,6 +11,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { AvatarModule } from 'primeng/avatar';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
+import { ToolbarModule } from 'primeng/toolbar';
+import { DividerModule } from 'primeng/divider';
+import { SelectButtonModule } from 'primeng/selectbutton';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
@@ -35,6 +38,7 @@ const STATUS_COLORS: Record<string, string> = {
   imports: [
     CommonModule, FormsModule,
     ButtonModule, TableModule, TagModule, InputTextModule, SelectModule,
+    ToolbarModule, SelectButtonModule, DividerModule,
     TooltipModule, AvatarModule, IconFieldModule, InputIconModule,
     ToastModule, ConfirmDialogModule, HasPermissionDirective
   ],
@@ -42,117 +46,129 @@ const STATUS_COLORS: Record<string, string> = {
   template: `
 <p-toast />
 <p-confirmdialog />
-<div class="list-container">
-  <div class="list-toolbar">
-    <div class="toolbar-left">
-      <p-button icon="pi pi-arrow-left" variant="text" size="small"
-                (onClick)="router.navigate(['/home/group', groupId])" />
-      <span class="page-title">Lista de Tickets</span>
-      <span class="group-label" [style]="{'color': group()?.color}">{{ group()?.nombre }}</span>
+
+<div class="p-4 md:p-5">
+  <!-- Header & Toolbar -->
+  <div class="flex flex-column gap-4 mb-5">
+    <div class="flex align-items-center justify-content-between">
+      <div class="flex align-items-center gap-3">
+        <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" 
+                  (onClick)="router.navigate(['/home/group', groupId])" />
+        <div>
+           <h2 class="text-2xl font-bold text-900 m-0">Tickets del Proyecto</h2>
+           <span class="text-sm font-medium" [style.color]="group()?.color">{{ group()?.nombre }}</span>
+        </div>
+      </div>
+      <p-button *hasPermission="'ticket:create'" label="Nuevo Ticket" icon="pi pi-plus" 
+                (onClick)="irKanban()" raised />
     </div>
-    <div class="toolbar-right">
-      <p-iconfield>
-        <p-inputicon class="pi pi-search" />
-        <input pInputText [(ngModel)]="search" placeholder="Buscar..." style="width:200px" (ngModelChange)="onFilter()" />
-      </p-iconfield>
-      <p-select [(ngModel)]="filterStatus" [options]="statusOpts" optionLabel="label" optionValue="value"
-                (onChange)="onFilter()" placeholder="Estado" style="width:150px" />
-      <p-select [(ngModel)]="filterAssignee" [options]="assigneeOpts()" optionLabel="label" optionValue="value"
-                (onChange)="onFilter()" placeholder="Asignado" style="width:160px" [showClear]="true" />
-      <!-- Quick filters -->
-      <p-button label="Mis tickets" size="small" [outlined]="qFilter() !== 'mine'"
-                (onClick)="qFilter.set(qFilter() === 'mine' ? '' : 'mine'); onFilter()" />
-      <p-button label="Sin asignar" size="small" [outlined]="qFilter() !== 'unassigned'"
-                (onClick)="qFilter.set(qFilter() === 'unassigned' ? '' : 'unassigned'); onFilter()" />
-      <p-button label="Alta prioridad" size="small" [outlined]="qFilter() !== 'high'"
-                (onClick)="qFilter.set(qFilter() === 'high' ? '' : 'high'); onFilter()" />
-      <p-button *hasPermission="'ticket:create'" label="Nuevo" icon="pi pi-plus"
-                (onClick)="irKanban()" size="small" />
+
+    <div class="flex flex-column lg:flex-row lg:align-items-center justify-content-between gap-3 bg-card p-3 border-round-xl shadow-1 border-1 border-surface-200">
+      <div class="flex flex-wrap align-items-center gap-2">
+        <p-selectButton [options]="[
+          {label: 'Todos', value: ''},
+          {label: 'Mis', value: 'mine'},
+          {label: 'Sin asignar', value: 'unassigned'},
+          {label: 'Alta', value: 'high'}
+        ]" [(ngModel)]="localQFilter" (onChange)="onFilter()"></p-selectButton>
+        
+        <p-divider layout="vertical" class="hidden lg:block" />
+        
+        <p-select [(ngModel)]="filterStatus" [options]="statusOpts" optionLabel="label" optionValue="value"
+                  (onChange)="onFilter()" placeholder="Estado" class="w-full md:w-12rem" />
+                  
+        <p-select [(ngModel)]="filterAssignee" [options]="assigneeOpts()" optionLabel="label" optionValue="value"
+                  (onChange)="onFilter()" placeholder="Asignado" class="w-full md:w-14rem" [showClear]="true" />
+      </div>
+
+      <div class="flex align-items-center gap-2">
+        <p-iconfield class="w-full md:w-auto">
+          <p-inputicon class="pi pi-search" />
+          <input pInputText [(ngModel)]="search" placeholder="Buscar..." 
+                 class="w-full md:w-15rem p-inputtext-sm" (ngModelChange)="onFilter()" />
+        </p-iconfield>
+        <p-button icon="pi pi-filter-slash" [text]="true" severity="secondary" (onClick)="clearFilters()" pTooltip="Limpiar" />
+      </div>
     </div>
   </div>
 
-  <div class="table-card">
-    <p-table [value]="filtered()" [paginator]="true" [rows]="15"
-             [rowsPerPageOptions]="[10,15,25,50]"
+  <!-- Table Section -->
+  <div class="bg-card border-round-xl shadow-1 border-1 border-surface-200 overflow-hidden">
+    <p-table [value]="filtered()" [paginator]="true" [rows]="10"
+             [rowsPerPageOptions]="[10,20,50]"
              [sortField]="'fechaCreacion'" [sortOrder]="-1"
-             styleClass="p-datatable-sm p-datatable-striped"
-             [globalFilterFields]="['titulo','status','prioridad']">
-      <ng-template #header>
+             styleClass="p-datatable-sm"
+             [rowHover]="true">
+      <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="id" style="width:80px">ID ↕</th>
-          <th pSortableColumn="titulo">Título ↕</th>
-          <th pSortableColumn="status" style="width:130px">Estado ↕</th>
-          <th style="width:100px">Prioridad</th>
-          <th style="width:170px">Asignado a</th>
-          <th pSortableColumn="fechaLimite" style="width:130px">Fecha límite ↕</th>
-          <th style="width:90px">Acciones</th>
+          <th pSortableColumn="id" style="width:100px">ID <p-sortIcon field="id" /></th>
+          <th pSortableColumn="titulo">ASUNTO <p-sortIcon field="titulo" /></th>
+          <th pSortableColumn="status" style="width:160px">ESTADO <p-sortIcon field="status" /></th>
+          <th pSortableColumn="prioridad" style="width:140px">PRIORIDAD <p-sortIcon field="prioridad" /></th>
+          <th style="width:200px">ASIGNADO</th>
+          <th pSortableColumn="fechaLimite" style="width:160px">VENCE <p-sortIcon field="fechaLimite" /></th>
+          <th class="text-center" style="width:120px">ACCIONES</th>
         </tr>
       </ng-template>
-      <ng-template #body let-t>
-        <tr class="ticket-row" (click)="irTicket(t)">
-          <td><span class="ticket-id">{{ t.id }}</span></td>
-          <td><span class="ticket-title">{{ t.titulo }}</span></td>
+      <ng-template pTemplate="body" let-t>
+        <tr class="cursor-pointer hover:bg-surface-50 transition-colors" (click)="irTicket(t)">
+          <td><span class="text-xs font-mono text-500">#{{ t.id }}</span></td>
+          <td class="font-bold text-900">{{ t.titulo }}</td>
           <td>
-            <span class="status-chip" [style]="{'background': statusColor(t.status) + '20', 'color': statusColor(t.status), 'border-color': statusColor(t.status) + '40'}">
-              {{ statusLabel(t.status) }}
-            </span>
+            <p-tag [value]="statusLabel(t.status)" 
+                   [style]="{'background': statusColor(t.status) + '15', 'color': statusColor(t.status), 'border': '1px solid ' + statusColor(t.status) + '30'}" 
+                   [rounded]="true" />
           </td>
           <td>
-            <span [style]="{'color': getPrioColor(t.prioridad), 'font-weight': '700'}">{{ t.prioridad }}</span>
+            <div class="flex align-items-center gap-2">
+               <div class="w-0-5rem h-1rem border-round" [style.backgroundColor]="getPrioColor(t.prioridad)"></div>
+               <span class="text-sm font-semibold capitalize">{{ t.prioridad.replace('_', ' ') }}</span>
+            </div>
           </td>
           <td>
             @if (getAssignee(t.asignadoA); as name) {
-              <div class="assignee-cell">
+              <div class="flex align-items-center gap-2">
                 <p-avatar [label]="name.charAt(0)" shape="circle" size="normal"
-                          [style]="{'background': group()?.color, 'color':'#fff','width':'28px','height':'28px','font-size':'.8rem'}" />
-                <span>{{ name }}</span>
+                          class="bg-primary text-white" />
+                <span class="text-sm font-medium">{{ name }}</span>
               </div>
             } @else {
-              <span class="unassigned">Sin asignar</span>
+              <span class="text-xs text-400 font-italic">Sin asignar</span>
             }
           </td>
           <td>
             @if (t.fechaLimite) {
-              <span [class.overdue]="isOverdue(t.fechaLimite)" style="font-size:.85rem">
-                {{ formatDate(t.fechaLimite) }}
-              </span>
+              <div class="flex align-items-center gap-2" [class.text-red-500]="isOverdue(t.fechaLimite)">
+                <i class="pi pi-calendar text-xs"></i>
+                <span class="text-sm font-medium">{{ formatDate(t.fechaLimite) }}</span>
+              </div>
             } @else {
-              <span style="color:#d1d5db;font-size:.8rem">—</span>
+              <span class="text-sm text-300">—</span>
             }
           </td>
-          <td (click)="$event.stopPropagation()">
-            <div class="flex gap-1">
-              <p-button icon="pi pi-eye" variant="text" size="small" (onClick)="irTicket(t)" pTooltip="Ver detalle" />
-              <p-button *hasPermission="'ticket:delete'" icon="pi pi-trash" variant="text" severity="danger"
-                        size="small" (onClick)="eliminar(t)" pTooltip="Eliminar" />
+          <td (click)="$event.stopPropagation()" class="text-center">
+            <div class="flex justify-content-center gap-1">
+              <p-button icon="pi pi-pencil" [text]="true" size="small" (onClick)="irTicket(t)" />
+              <p-button *hasPermission="'ticket:delete'" icon="pi pi-trash" [text]="true" severity="danger"
+                        size="small" (onClick)="eliminar(t)" />
             </div>
           </td>
         </tr>
       </ng-template>
-      <ng-template #emptymessage>
-        <tr><td colspan="7" style="text-align:center;padding:2rem;color:#9ca3af">No hay tickets con estos filtros.</td></tr>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="text-center py-8">
+            <i class="pi pi-search text-4xl text-200 mb-3"></i>
+            <p class="text-500 m-0">No se encontraron tickets.</p>
+          </td>
+        </tr>
       </ng-template>
     </p-table>
   </div>
 </div>
-  `,
+`,
   styles: [`
-    .list-container { padding:1.5rem; max-width:1300px; margin:0 auto; }
-    .list-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem; background:#fff; padding:1rem 1.25rem; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.06); }
-    .toolbar-left { display:flex; align-items:center; gap:.75rem; }
-    .toolbar-right { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    .page-title { font-weight:800; font-size:1.1rem; color:#0f0a2e; }
-    .group-label { font-size:.85rem; font-weight:600; }
-    .table-card { background:#fff; border-radius:14px; box-shadow:0 1px 8px rgba(0,0,0,.06); overflow:hidden; }
-    .ticket-row { cursor:pointer; }
-    .ticket-row:hover td { background:#f9f5ff !important; }
-    .ticket-id { font-size:.75rem; color:#9ca3af; font-family:monospace; }
-    .ticket-title { font-weight:600; font-size:.875rem; color:#0f0a2e; }
-    .status-chip { font-size:.75rem; font-weight:600; padding:.25rem .65rem; border-radius:20px; border:1px solid; white-space:nowrap; }
-    .assignee-cell { display:flex; align-items:center; gap:.5rem; font-size:.85rem; }
-    .unassigned { font-size:.8rem; color:#d1d5db; }
-    .overdue { color:#ef4444; font-weight:600; }
-  `]
+`]
 })
 export class TicketListComponent implements OnInit {
   groupId = '';
@@ -172,8 +188,10 @@ export class TicketListComponent implements OnInit {
   private _filtered = signal<Ticket[]>([]);
   filtered = computed(() => this._filtered());
 
+  localQFilter = '';
+
   constructor(private route: ActivatedRoute, public router: Router, private ps: PermissionService,
-              private msg: MessageService, private confirm: ConfirmationService) {}
+    private msg: MessageService, private confirm: ConfirmationService) { }
 
   ngOnInit() {
     this.groupId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -182,11 +200,12 @@ export class TicketListComponent implements OnInit {
   }
 
   onFilter() {
+    this.qFilter.set(this.localQFilter);
     let tickets = this.ps.ticketsByGroup(this.groupId);
     const uid = this.ps.currentUser()?.id;
     if (this.qFilter() === 'mine') tickets = tickets.filter(t => t.asignadoA === uid);
     else if (this.qFilter() === 'unassigned') tickets = tickets.filter(t => !t.asignadoA);
-    else if (this.qFilter() === 'high') tickets = tickets.filter(t => ['critica','alta'].includes(t.prioridad));
+    else if (this.qFilter() === 'high') tickets = tickets.filter(t => ['critica', 'alta'].includes(t.prioridad));
     if (this.filterStatus) tickets = tickets.filter(t => t.status === this.filterStatus);
     if (this.filterAssignee) tickets = tickets.filter(t => t.asignadoA === this.filterAssignee);
     if (this.search) {
@@ -200,15 +219,22 @@ export class TicketListComponent implements OnInit {
   statusColor(s: string) { return STATUS_COLORS[s] ?? '#9ca3af'; }
   getPrioColor(p: TicketPriority) { return PRIORITY_MAP[p]?.color ?? '#9ca3af'; }
   getAssignee(uid: string | null) { return uid ? this.ps.getUserById(uid)?.nombreCompleto : null; }
-  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' }); }
+  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }); }
   isOverdue(d: string) { return new Date(d) < new Date(); }
 
   irTicket(t: Ticket) { this.router.navigate(['/home/group', this.groupId, 'ticket', t.id]); }
   irKanban() { this.router.navigate(['/home/group', this.groupId, 'kanban']); }
+  clearFilters() {
+    this.search = '';
+    this.filterStatus = '';
+    this.filterAssignee = '';
+    this.localQFilter = '';
+    this.onFilter();
+  }
 
   eliminar(t: Ticket) {
     this.confirm.confirm({
-      message: `¿Eliminar el ticket "${t.titulo}"?`,
+      message: `¿Eliminar el ticket "${t.titulo}" ? `,
       header: 'Confirmar eliminación',
       icon: 'pi pi-trash',
       acceptButtonStyleClass: 'p-button-danger',

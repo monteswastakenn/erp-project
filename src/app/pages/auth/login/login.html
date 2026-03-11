@@ -3,26 +3,26 @@
 <div class="login-wrap">
   <!-- PANEL IZQUIERDO -->
   <div class="left-panel flex flex-column justify-content-between p-5">
-    <span class="logo">demo<span class="logo-dot">.</span></span>
+    <span class="logo">nexus<span class="logo-dot">.</span></span>
 
     <div class="flex flex-column gap-3">
       <div class="creds-panel">
-        <span class="creds-title">Cuentas de prueba — click para autocompletar</span>
+        <span class="creds-title">Cuentas de prueba — clic para autocompletar</span>
         <div class="flex flex-column gap-2 mt-3">
           @for (c of credentials; track c.email) {
             <div class="cred-item" (click)="fill(c)" [style]="{'border-color': c.color}">
-              <span class="cred-badge" [style]="{'background': c.color}">{{ c.label }}</span>
+              <p-chip [label]="c.label" [style]="{'background': c.color, 'color':'#fff','font-size':'.7rem','font-weight':'700'}" />
               <div class="flex flex-column">
-                <span style="font-size:.82rem;color:#ddd4ff">{{ c.email }}</span>
-                <span style="font-size:.75rem;color:#b8adec">{{ c.pwd }}</span>
+                <span style="font-size:.82rem;color:#bae6fd">{{ c.email }}</span>
+                <span style="font-size:.75rem;color:#7dd3fc">{{ c.pwd }}</span>
               </div>
             </div>
           }
         </div>
       </div>
 
-      <p style="color:#a89cff;font-size:.82rem;font-style:italic;margin-top:1rem;text-align:center">
-        "La simplicidad es la máxima sofisticación." — da Vinci
+      <p style="color:#7dd3fc;font-size:.82rem;font-style:italic;margin-top:1rem;text-align:center">
+        "La excelencia no es un acto, es un hábito." — Aristóteles
       </p>
     </div>
   </div>
@@ -32,8 +32,8 @@
     <div style="width:100%;max-width:420px">
 
       <div class="flex flex-column gap-2 mb-5">
-        <span class="form-title">Bienvenido de nuevo</span>
-        <span class="form-sub">Ingresa tus credenciales para continuar</span>
+        <span class="form-title">Bienvenido a Nexus</span>
+        <span class="form-sub">Ingresa tus credenciales para acceder</span>
       </div>
 
       <div class="flex flex-column gap-4">
@@ -41,9 +41,9 @@
         <div class="flex flex-column gap-2">
           <label class="field-label">Correo electrónico</label>
           <p-iconfield>
-            <p-inputicon class="pi pi-envelope" />
+            <p-inputicon class="pi pi-at" />
             <input pInputText type="email" [(ngModel)]="email" (blur)="emailTocado = true"
-                   placeholder="tu@correo.com" style="width:100%"
+                   placeholder="usuario@empresa.com" style="width:100%"
                    [style]="emailInvalido ? {'border-color':'#ef4444'} : {}" />
           </p-iconfield>
           @if (emailInvalido) {
@@ -63,17 +63,20 @@
           }
         </div>
 
-        <p-button label="Iniciar sesión" icon="pi pi-sign-in" iconPos="right"
+        <p-button label="Acceder al sistema" icon="pi pi-sign-in" iconPos="right"
                   [loading]="cargando" [disabled]="!formularioValido"
+                  severity="info"
                   styleClass="w-full justify-content-center login-btn"
                   (onClick)="iniciarSesion()" />
 
-        <p-divider />
+        <p-divider align="center">
+          <span style="color:#64748b;font-size:.82rem">o</span>
+        </p-divider>
 
-        <div class="text-center" style="color:#4a3a8a;font-size:.88rem">
-          ¿No tienes cuenta?
-          <p-button label="Regístrate" variant="text" (onClick)="irRegister()"
-                    [style]="{'color':'#6c47ff','font-weight':'700','padding':'0 .25rem','font-size':'.88rem'}" />
+        <div class="text-center" style="color:#1e3a5f;font-size:.88rem">
+          ¿Aún no tienes cuenta?
+          <p-button label="Regístrate aquí" variant="text" (onClick)="irRegister()"
+                    [style]="{'color':'#0ea5e9','font-weight':'700','padding':'0 .25rem','font-size':'.88rem'}" />
         </div>
       </div>
     </div>

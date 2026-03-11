@@ -35,138 +35,171 @@ const STATUS_LABELS: Record<string, string> = {
   template: `
 <p-toast />
 <p-confirmdialog />
-<div class="profile-container">
-  <!-- Avatar & Summary -->
-  <div class="profile-hero">
-    <div class="avatar-wrap" [style]="{'background': '#6c47ff22', 'border': '3px solid #6c47ff'}">
-      <span class="avatar-letter">{{ user()?.nombreCompleto?.charAt(0) }}</span>
-    </div>
-    <div class="hero-info">
-      <h1 class="hero-name">{{ user()?.nombreCompleto }}</h1>
-      <p class="hero-username">@{{ user()?.usuario }}</p>
-      <p class="hero-email"><i class="pi pi-envelope"></i> {{ user()?.email }}</p>
-      <div class="perm-chips">
-        @for (p of user()?.permissions?.slice(0,5); track p) {
-          <span class="perm-chip">{{ p }}</span>
-        }
-        @if ((user()?.permissions?.length ?? 0) > 5) {
-          <span class="perm-chip more">+{{ (user()?.permissions?.length ?? 0) - 5 }} más</span>
-        }
+
+<div class="min-h-screen bg-surface-50 p-4 md:p-6 lg:p-7">
+  <div class="max-width-1200 mx-auto">
+    <!-- Profile Hero Section -->
+    <div class="bg-card border-round-3xl shadow-2 border-1 border-surface-200 overflow-hidden mb-5">
+      <div class="relative h-8rem bg-primary-600">
+         <div class="absolute bottom-0 left-0 w-full h-full opacity-20" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
+      </div>
+      <div class="px-5 pb-5 -mt-5">
+        <div class="flex flex-column md:flex-row align-items-end gap-4">
+          <div class="relative">
+            <div class="avatar-container border-round-3xl border-4 border-card shadow-3 bg-white flex align-items-center justify-content-center overflow-hidden" 
+                 style="width: 120px; height: 120px;">
+              <span class="text-5xl font-bold text-primary">{{ user()?.nombreCompleto?.charAt(0) }}</span>
+            </div>
+            <div class="absolute bottom-0 right-0 p-1 bg-green-500 border-2 border-card border-circle shadow-1" style="width: 24px; height: 24px;"></div>
+          </div>
+          
+          <div class="flex-1 flex flex-column gap-2 mb-2">
+            <h1 class="text-3xl font-extrabold text-900 m-0">{{ user()?.nombreCompleto }}</h1>
+            <div class="flex flex-wrap align-items-center gap-3 text-600 font-medium">
+              <span class="flex align-items-center gap-1"><i class="pi pi-at text-xs"></i>{{ user()?.usuario }}</span>
+              <span class="flex align-items-center gap-1"><i class="pi pi-envelope text-xs"></i>{{ user()?.email }}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-1">
+              @for (p of user()?.permissions?.slice(0,5); track p) {
+                <p-tag [value]="p" severity="secondary" class="text-xs uppercase tracking-tight" [rounded]="true" />
+              }
+              @if ((user()?.permissions?.length ?? 0) > 5) {
+                <p-tag [value]="'' + ((user()?.permissions?.length ?? 0) - 5)" severity="info" [rounded]="true" class="text-xs" />
+              }
+            </div>
+          </div>
+          
+          <div class="flex gap-3 mb-2">
+            @for (s of ticketSummary(); track s.status) {
+              <div class="flex flex-column align-items-center px-4 py-2 bg-surface-50 border-round-2xl border-1 border-surface-200 shadow-sm">
+                <span class="text-2xl font-black" [style.color]="s.color">{{ s.count }}</span>
+                <span class="text-xs font-bold text-500 uppercase tracking-tighter">{{ s.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Resumen tickets -->
-    <div class="ticket-summary">
-      @for (s of ticketSummary(); track s.status) {
-        <div class="ts-item" [style]="{'border-color': s.color}">
-          <span class="ts-count" [style]="{'color': s.color}">{{ s.count }}</span>
-          <span class="ts-label">{{ s.label }}</span>
-        </div>
-      }
-    </div>
-  </div>
+    <div class="grid">
+      <!-- Edit Profile -->
+      <div class="col-12 lg:col-5">
+        <div class="bg-card p-5 border-round-3xl shadow-2 border-1 border-surface-200">
+          <div class="flex align-items-center gap-3 mb-5 pb-2 border-bottom-1 border-surface-100">
+            <div class="p-3 bg-primary-50 border-round-2xl">
+              <i class="pi pi-user-edit text-primary text-xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-900 m-0">Editar Perfil</h2>
+              <p class="text-xs text-500 m-0">Actualiza tu información personal</p>
+            </div>
+          </div>
+          
+          <div class="flex flex-column gap-4">
+            <div class="field m-0">
+               <label class="text-sm font-bold text-700 block mb-2">Nombre Completo</label>
+               <input pInputText [(ngModel)]="form.nombreCompleto" class="w-full p-3 border-round-xl" />
+            </div>
+            
+            <div class="grid grid-nogutter">
+              <div class="col-6 pr-2">
+                <label class="text-sm font-bold text-700 block mb-2">Usuario</label>
+                <input pInputText [(ngModel)]="form.usuario" class="w-full p-3 border-round-xl" />
+              </div>
+              <div class="col-6 pl-2">
+                <label class="text-sm font-bold text-700 block mb-2">Teléfono</label>
+                <input pInputText [(ngModel)]="form.telefono" class="w-full p-3 border-round-xl" />
+              </div>
+            </div>
 
-  <div class="profile-body">
-    <!-- Editar perfil -->
-    <div class="profile-card">
-      <h2 class="card-title"><i class="pi pi-user-edit"></i> Editar perfil</h2>
-      <div class="grid">
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Nombre completo</label>
-          <input pInputText [(ngModel)]="form.nombreCompleto" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Nombre de usuario</label>
-          <input pInputText [(ngModel)]="form.usuario" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Email</label>
-          <input pInputText [(ngModel)]="form.email" type="email" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Teléfono</label>
-          <input pInputText [(ngModel)]="form.telefono" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Dirección</label>
-          <input pInputText [(ngModel)]="form.direccion" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Fecha de nacimiento</label>
-          <p-datepicker [(ngModel)]="form.fechaNacimiento" dateFormat="dd/mm/yy" [showIcon]="true" />
-        </div>
-        <div class="col-12 md:col-6 flex flex-column gap-1">
-          <label class="field-label">Nueva contraseña (opcional)</label>
-          <p-password [(ngModel)]="form.password" [feedback]="true" [toggleMask]="true"
-                      styleClass="w-full" [inputStyle]="{'width':'100%'}" placeholder="Dejar en blanco para no cambiar" />
+            <div class="field m-0">
+               <label class="text-sm font-bold text-700 block mb-2">Correo Electrónico</label>
+               <input pInputText [(ngModel)]="form.email" type="email" class="w-full p-3 border-round-xl" />
+            </div>
+
+            <div class="field m-0">
+               <label class="text-sm font-bold text-700 block mb-2">Dirección</label>
+               <input pInputText [(ngModel)]="form.direccion" class="w-full p-3 border-round-xl" />
+            </div>
+            
+            <div class="field m-0">
+               <label class="text-sm font-bold text-700 block mb-2">Fecha de Nacimiento</label>
+               <p-datepicker [(ngModel)]="form.fechaNacimiento" dateFormat="dd/mm/yy" [showIcon]="true" class="w-full" styleClass="p-inputtext-lg" />
+            </div>
+
+            <div class="field m-0">
+               <label class="text-sm font-bold text-700 block mb-2">Nueva Contraseña</label>
+               <p-password [(ngModel)]="form.password" [feedback]="true" [toggleMask]="true" appendTo="body"
+                          styleClass="w-full" [inputStyle]="{width:'100%', padding:'0.75rem'}" 
+                          placeholder="Dejar en blanco para no cambiar" />
+            </div>
+
+            <div class="flex gap-2 pt-3">
+              <p-button label="Guardar" icon="pi pi-check" (onClick)="guardar()" class="flex-1" raised />
+              <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="resetForm()" class="flex-1" />
+            </div>
+          </div>
         </div>
       </div>
-      <div class="flex gap-2 mt-3">
-        <p-button label="Guardar cambios" icon="pi pi-check" (onClick)="guardar()" />
-        <p-button label="Cancelar" variant="outlined" (onClick)="resetForm()" />
-      </div>
-    </div>
 
-    <!-- Mis tickets asignados -->
-    <div class="profile-card">
-      <h2 class="card-title"><i class="pi pi-ticket"></i> Mis Tickets Asignados ({{ myTickets().length }})</h2>
-      <p-table [value]="myTickets()" [paginator]="true" [rows]="8" styleClass="p-datatable-sm">
-        <ng-template #header>
-          <tr>
-            <th>Título</th>
-            <th style="width:130px">Estado</th>
-            <th style="width:100px">Prioridad</th>
-            <th style="width:130px">Grupo</th>
-            <th style="width:130px">Fecha límite</th>
-          </tr>
-        </ng-template>
-        <ng-template #body let-t>
-          <tr class="tr-clickable" (click)="irTicket(t)">
-            <td style="font-weight:600;font-size:.875rem">{{ t.titulo }}</td>
-            <td>
-              <span class="status-chip" [style]="{'background': statusColor(t.status) + '20', 'color': statusColor(t.status)}">
-                {{ statusLabel(t.status) }}
-              </span>
-            </td>
-            <td [style]="{'color': getPrioColor(t.prioridad), 'font-weight':'700'}">{{ t.prioridad }}</td>
-            <td style="font-size:.82rem;color:#6b7280">{{ getGroupName(t.groupId) }}</td>
-            <td style="font-size:.82rem" [class.overdue]="t.fechaLimite && isOverdue(t.fechaLimite)">
-              {{ t.fechaLimite ? formatDate(t.fechaLimite) : '—' }}
-            </td>
-          </tr>
-        </ng-template>
-        <ng-template #emptymessage>
-          <tr><td colspan="5" style="text-align:center;padding:1.5rem;color:#9ca3af">Sin tickets asignados.</td></tr>
-        </ng-template>
-      </p-table>
+      <!-- Projects and Tasks -->
+      <div class="col-12 lg:col-7">
+        <div class="bg-card border-round-3xl shadow-2 border-1 border-surface-200 overflow-hidden h-full">
+           <div class="p-4 bg-surface-50 border-bottom-1 border-surface-100 flex align-items-center justify-content-between">
+              <div class="flex align-items-center gap-3">
+                 <div class="p-2 bg-primary-100 border-round-lg">
+                    <i class="pi pi-ticket text-primary font-bold"></i>
+                 </div>
+                 <h2 class="text-lg font-bold text-900 m-0">Tickets Asignados</h2>
+              </div>
+                <p-tag [value]="'' + myTickets().length" severity="secondary" [rounded]="true" />
+             </div>
+           
+           <p-table [value]="myTickets()" [paginator]="true" [rows]="8" styleClass="p-datatable-sm no-border">
+             <ng-template #header>
+               <tr class="bg-card">
+                 <th class="text-xs uppercase text-500 font-bold bg-card py-3">Título</th>
+                 <th class="text-xs uppercase text-500 font-bold bg-card py-3 w-10rem">Estado</th>
+                 <th class="text-xs uppercase text-500 font-bold bg-card py-3 w-8rem text-center">Fecha</th>
+               </tr>
+             </ng-template>
+             <ng-template #body let-t>
+               <tr class="cursor-pointer hover:bg-surface-50 transition-all transition-duration-200 border-none" (click)="irTicket(t)">
+                 <td class="font-bold text-900 text-sm py-3">{{ t.titulo }}</td>
+                 <td class="py-3">
+                   <p-tag [value]="statusLabel(t.status)" 
+                          [style]="{'background': statusColor(t.status) + '15', 'color': statusColor(t.status)}"
+                          [rounded]="true" class="text-xs" />
+                 </td>
+                 <td class="text-center py-3">
+                   <span class="text-xs font-medium" [class.text-red-500]="t.fechaLimite && isOverdue(t.fechaLimite)">
+                      {{ t.fechaLimite ? formatDate(t.fechaLimite) : '—' }}
+                   </span>
+                 </td>
+               </tr>
+             </ng-template>
+             <ng-template #emptymessage>
+               <tr>
+                 <td colspan="3" class="text-center py-8">
+                   <i class="pi pi-inbox text-4xl text-200 mb-3"></i>
+                   <p class="text-500 m-0">No tienes tickets asignados.</p>
+                 </td>
+               </tr>
+             </ng-template>
+           </p-table>
+        </div>
+      </div>
     </div>
   </div>
 </div>
-  `,
+`,
   styles: [`
-    .profile-container { padding:1.5rem; max-width:1200px; margin:0 auto; }
-    .profile-hero { background:#fff; border-radius:16px; padding:2rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:1.5rem; flex-wrap:wrap; box-shadow:0 1px 8px rgba(0,0,0,.06); }
-    .avatar-wrap { width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .avatar-letter { font-size:2rem; font-weight:800; color:#6c47ff; }
-    .hero-info { flex:1; }
-    .hero-name { font-size:1.5rem; font-weight:800; color:#0f0a2e; margin:0; }
-    .hero-username { color:#9ca3af; margin:.2rem 0; font-size:.9rem; }
-    .hero-email { color:#6b7280; font-size:.875rem; display:flex; align-items:center; gap:.4rem; margin:.2rem 0 .75rem; }
-    .perm-chips { display:flex; flex-wrap:wrap; gap:.35rem; }
-    .perm-chip { font-size:.7rem; padding:.2rem .55rem; background:#f3f4f6; color:#6b7280; border-radius:20px; font-family:monospace; }
-    .perm-chip.more { background:#e9d5ff; color:#8b5cf6; }
-    .ticket-summary { display:flex; gap:1rem; flex-wrap:wrap; }
-    .ts-item { display:flex; flex-direction:column; align-items:center; padding:.75rem 1.25rem; border:2px solid; border-radius:12px; min-width:80px; }
-    .ts-count { font-size:1.75rem; font-weight:800; }
-    .ts-label { font-size:.72rem; color:#6b7280; text-align:center; }
-    .profile-body { display:flex; flex-direction:column; gap:1.25rem; }
-    .profile-card { background:#fff; border-radius:14px; padding:1.5rem; box-shadow:0 1px 8px rgba(0,0,0,.06); }
-    .card-title { font-size:1rem; font-weight:800; color:#0f0a2e; margin:0 0 1.25rem; display:flex; align-items:center; gap:.5rem; }
-    .field-label { font-weight:600; font-size:.875rem; color:#374151; }
-    .tr-clickable { cursor:pointer; }
-    .tr-clickable:hover td { background:#f9f5ff !important; }
-    .status-chip { font-size:.75rem; font-weight:600; padding:.25rem .65rem; border-radius:20px; }
-    .overdue { color:#ef4444; font-weight:600; }
+    .max-width-1200 { max-width: 1200px; }
+    :host ::ng-deep .no-border .p-datatable-tbody > tr > td { border: none !important; }
+    :host ::ng-deep .p-datepicker { width: 100%; border-radius: 12px; }
+    :host ::ng-deep .p-password-input { border-radius: 12px; }
+    .avatar-container { transition: transform 0.3s ease; }
+    .bg-card:hover .avatar-container { transform: scale(1.05); }
   `]
 })
 export class ProfileComponent implements OnInit {
@@ -185,14 +218,14 @@ export class ProfileComponent implements OnInit {
   ticketSummary = computed(() => {
     const tickets = this.myTickets();
     return [
-      { status: 'pendiente',   label: 'Pendiente',   color: '#f59e0b', count: tickets.filter(t => t.status === 'pendiente').length },
-      { status: 'en_progreso', label: 'En Progreso',  color: '#3b82f6', count: tickets.filter(t => t.status === 'en_progreso').length },
-      { status: 'hecho',       label: 'Hecho',        color: '#22c55e', count: tickets.filter(t => t.status === 'hecho').length },
+      { status: 'pendiente', label: 'Pendiente', color: '#f59e0b', count: tickets.filter(t => t.status === 'pendiente').length },
+      { status: 'en_progreso', label: 'En Progreso', color: '#3b82f6', count: tickets.filter(t => t.status === 'en_progreso').length },
+      { status: 'hecho', label: 'Hecho', color: '#22c55e', count: tickets.filter(t => t.status === 'hecho').length },
     ];
   });
 
   constructor(private ps: PermissionService, private router: Router,
-              private msg: MessageService, private confirm: ConfirmationService) {}
+    private msg: MessageService, private confirm: ConfirmationService) { }
 
   ngOnInit() { this.resetForm(); }
 
@@ -230,7 +263,7 @@ export class ProfileComponent implements OnInit {
   statusColor(s: string) { return STATUS_COLORS[s] ?? '#9ca3af'; }
   getPrioColor(p: TicketPriority) { return PRIORITY_MAP[p]?.color ?? '#9ca3af'; }
   getGroupName(gid: string) { return this.ps.groups().find(g => g.id === gid)?.nombre ?? '—'; }
-  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' }); }
+  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }); }
   isOverdue(d: string) { return new Date(d) < new Date(); }
   irTicket(t: Ticket) { this.router.navigate(['/home/group', t.groupId, 'ticket', t.id]); }
 }

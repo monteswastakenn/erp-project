@@ -1,17 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
 
-:host { display: block; font-family: 'Sora', sans-serif; }
+:host { display: block; font-family: 'Inter', sans-serif; }
 
-.logo      { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: #0f0a2e; }
-.logo-dot  { color: #6c47ff; }
+.logo      { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: #0c1a2e; }
+.logo-dot  { color: #0ea5e9; }
 
-.field-label { font-size: .82rem; font-weight: 600; color: #2d1f6e; }
+.field-label { font-size: .82rem; font-weight: 600; color: #0f2952; }
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 .field-full { grid-column: 1 / -1; }
 
-.pwd-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .75rem; padding: .75rem 1rem; background: #ede9ff; border-radius: 10px; }
-.req      { display: flex; align-items: center; gap: .35rem; font-size: .78rem; color: #9280cc; }
+.pwd-checklist { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .75rem; padding: .75rem 1rem; background: #e0f2fe; border-radius: 10px; }
+.req      { display: flex; align-items: center; gap: .35rem; font-size: .78rem; color: #64748b; }
 .req-ok   { color: #22c55e; }
 
 @media (max-width: 600px) {

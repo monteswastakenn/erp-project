@@ -1,17 +1,17 @@
 <p-toast position="top-right" />
 
 <div class="flex flex-column align-items-center px-4 py-6"
-     [style]="{'min-height':'100vh','background':'#f8f7ff'}">
+     [style]="{'min-height':'100vh','background':'#f0f9ff'}">
 
   <div style="width:100%;max-width:720px">
 
     <!-- HEADER -->
     <div class="flex flex-column gap-2 mb-5">
       <span class="logo" routerLink="/" style="cursor:pointer">
-        demo<span class="logo-dot">.</span>
+        nexus<span class="logo-dot">.</span>
       </span>
-      <span class="font-bold" style="font-size:2rem;letter-spacing:-0.03em;color:#0f0a2e">Crear cuenta</span>
-      <span style="color:#4a3a8a;font-size:.95rem">Completa todos los campos para registrarte. Es gratis.</span>
+      <span class="font-bold" style="font-size:2rem;letter-spacing:-0.03em;color:#0c1a2e">Nueva cuenta</span>
+      <span style="color:#1e3a5f;font-size:.95rem">Completa el formulario para unirte. Es completamente gratis.</span>
     </div>
 
     <!-- FORM GRID -->
@@ -24,7 +24,7 @@
           <p-inputicon [class]="t['usuario'] && usuario ? 'pi pi-check-circle' : 'pi pi-user'"
                        [style]="t['usuario'] && usuario && !vUsuario ? {'color':'#22c55e'} : {}" />
           <input pInputText [(ngModel)]="usuario" (blur)="t['usuario']=true"
-                 (ngModelChange)="t['usuario']=true" placeholder="miusuario123"
+                 (ngModelChange)="t['usuario']=true" placeholder="mi_usuario_123"
                  style="width:100%" [style]="vUsuario ? {'border-color':'#ef4444'} : {}" />
         </p-iconfield>
         @if (vUsuario) {
@@ -36,10 +36,10 @@
       <div class="flex flex-column gap-2">
         <label class="field-label">Correo electrónico</label>
         <p-iconfield>
-          <p-inputicon [class]="t['email'] && email && !vEmail ? 'pi pi-check-circle' : 'pi pi-envelope'"
+          <p-inputicon [class]="t['email'] && email && !vEmail ? 'pi pi-check-circle' : 'pi pi-at'"
                        [style]="t['email'] && email && !vEmail ? {'color':'#22c55e'} : {}" />
           <input pInputText type="email" [(ngModel)]="email" (blur)="t['email']=true"
-                 (ngModelChange)="t['email']=true" placeholder="tu@correo.com"
+                 (ngModelChange)="t['email']=true" placeholder="usuario@empresa.com"
                  style="width:100%" [style]="vEmail ? {'border-color':'#ef4444'} : {}" />
         </p-iconfield>
         @if (vEmail) {
@@ -47,14 +47,14 @@
         }
       </div>
 
-      <!-- NOMBRE COMPLETO (full width) -->
+      <!-- NOMBRE COMPLETO -->
       <div class="flex flex-column gap-2 field-full">
         <label class="field-label">Nombre completo</label>
         <p-iconfield>
           <p-inputicon [class]="t['nombre'] && nombreCompleto && !vNombre ? 'pi pi-check-circle' : 'pi pi-id-card'"
                        [style]="t['nombre'] && nombreCompleto && !vNombre ? {'color':'#22c55e'} : {}" />
           <input pInputText [(ngModel)]="nombreCompleto" (blur)="t['nombre']=true"
-                 (ngModelChange)="t['nombre']=true" placeholder="Juan García López"
+                 (ngModelChange)="t['nombre']=true" placeholder="Ana García López"
                  style="width:100%" [style]="vNombre ? {'border-color':'#ef4444'} : {}" />
         </p-iconfield>
         @if (vNombre) {
@@ -66,11 +66,11 @@
       <div class="flex flex-column gap-2">
         <label class="field-label">
           Teléfono
-          <p-tag value="10 dígitos" severity="secondary"
-                 [style]="{'font-size':'.7rem','padding':'.15rem .5rem','margin-left':'.4rem'}" />
+          <p-badge value="10 dígitos" severity="secondary"
+                 [style]="{'font-size':'.7rem','margin-left':'.4rem'}" />
         </label>
         <p-iconfield>
-          <p-inputicon [class]="t['telefono'] && telefono.length===10 ? 'pi pi-check-circle' : 'pi pi-phone'"
+          <p-inputicon [class]="t['telefono'] && telefono.length===10 ? 'pi pi-check-circle' : 'pi pi-mobile'"
                        [style]="t['telefono'] && telefono.length===10 ? {'color':'#22c55e'} : {}" />
           <input pInputText type="tel" [(ngModel)]="telefono" (blur)="t['telefono']=true"
                  (keydown)="soloNumeros($event)" (input)="limpiarTelefono()" (paste)="limpiarTelefono()"
@@ -79,7 +79,7 @@
         </p-iconfield>
         @if (telefono || t['telefono']) {
           <div class="flex justify-content-end">
-            <p-tag [value]="telefono.length + '/10'"
+            <p-badge [value]="telefono.length + '/10'"
                    [severity]="telefono.length === 10 ? 'success' : telefono.length > 0 ? 'warn' : 'secondary'"
                    [style]="{'font-size':'.75rem'}" />
           </div>
@@ -93,8 +93,8 @@
       <div class="flex flex-column gap-2">
         <label class="field-label">
           Fecha de nacimiento
-          <p-tag value="+18 años" severity="secondary"
-                 [style]="{'font-size':'.7rem','padding':'.15rem .5rem','margin-left':'.4rem'}" />
+          <p-badge value="+18 años" severity="secondary"
+                 [style]="{'font-size':'.7rem','margin-left':'.4rem'}" />
         </label>
         <p-datepicker
           [(ngModel)]="fechaNacimiento" (ngModelChange)="t['fecha']=true" (onBlur)="t['fecha']=true"
@@ -105,18 +105,18 @@
           <p-message severity="error" text="Debes ser mayor de 18 años" styleClass="w-full" />
         }
         @if (t['fecha'] && fechaNacimiento && !vFecha) {
-          <p-message severity="success" text="Edad verificada" styleClass="w-full" />
+          <p-message severity="success" text="Edad verificada ✓" styleClass="w-full" />
         }
       </div>
 
-      <!-- DIRECCIÓN (full width) -->
+      <!-- DIRECCIÓN -->
       <div class="flex flex-column gap-2 field-full">
         <label class="field-label">Dirección</label>
         <p-iconfield>
           <p-inputicon [class]="t['direccion'] && direccion && !vDireccion ? 'pi pi-check-circle' : 'pi pi-map-marker'"
                        [style]="t['direccion'] && direccion && !vDireccion ? {'color':'#22c55e'} : {}" />
           <input pInputText [(ngModel)]="direccion" (blur)="t['direccion']=true"
-                 (ngModelChange)="t['direccion']=true" placeholder="Calle, Número, Colonia, Ciudad"
+                 (ngModelChange)="t['direccion']=true" placeholder="Av. Principal 123, Col. Centro, CDMX"
                  style="width:100%" [style]="vDireccion ? {'border-color':'#ef4444'} : {}" />
         </p-iconfield>
         @if (vDireccion) {
@@ -154,30 +154,31 @@
           <p-message severity="error" text="Las contraseñas no coinciden" styleClass="w-full" />
         }
         @if (t['confirmar'] && confirmarPassword && !vConfirmar) {
-          <p-message severity="success" text="Las contraseñas coinciden" styleClass="w-full" />
+          <p-message severity="success" text="Contraseñas coinciden ✓" styleClass="w-full" />
         }
       </div>
 
-      <!-- TÉRMINOS (full width) -->
+      <!-- TÉRMINOS -->
       <div class="flex align-items-center gap-3 field-full">
-        <p-checkbox [(ngModel)]="terminos" [binary]="true" inputId="terminos" />
-        <label for="terminos" style="font-size:.88rem;color:#4a3a8a;cursor:pointer">
+        <p-toggleswitch [(ngModel)]="terminos" />
+        <label style="font-size:.88rem;color:#1e3a5f;cursor:pointer">
           Acepto los
           <p-button label="términos de uso" variant="text"
-                    [style]="{'color':'#6c47ff','padding':'0','font-size':'.88rem'}" />
+                    [style]="{'color':'#0ea5e9','padding':'0','font-size':'.88rem'}" />
           y la
           <p-button label="política de privacidad" variant="text"
-                    [style]="{'color':'#6c47ff','padding':'0','font-size':'.88rem'}" />
+                    [style]="{'color':'#0ea5e9','padding':'0','font-size':'.88rem'}" />
         </label>
       </div>
 
-      <!-- SUBMIT (full width) -->
+      <!-- SUBMIT -->
       <div class="flex flex-column gap-2 field-full">
         <p-button
-          label="Crear cuenta" icon="pi pi-user-plus" iconPos="right"
+          label="Crear mi cuenta" icon="pi pi-user-plus" iconPos="right"
           [loading]="cargando" [disabled]="!formularioValido"
           (onClick)="registrarse()" styleClass="w-full justify-content-center"
-          [style]="{'background':'#6c47ff','border-color':'#6c47ff','font-weight':'700','padding':'.85rem'}" />
+          severity="info"
+          [style]="{'font-weight':'700','padding':'.85rem'}" />
         @if (!formularioValido) {
           <p-message severity="info" text="Completa todos los campos correctamente para continuar" styleClass="w-full" />
         }
@@ -187,10 +188,10 @@
 
     <!-- FOOTER -->
     <p-divider />
-    <div class="text-center" style="font-size:.88rem;color:#4a3a8a">
+    <div class="text-center" style="font-size:.88rem;color:#1e3a5f">
       ¿Ya tienes cuenta?
       <p-button label="Inicia sesión" variant="text" (onClick)="irLogin()"
-                [style]="{'color':'#6c47ff','font-weight':'700','padding':'0 .25rem','font-size':'.88rem'}" />
+                [style]="{'color':'#0ea5e9','font-weight':'700','padding':'0 .25rem','font-size':'.88rem'}" />
     </div>
 
   </div>

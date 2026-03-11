@@ -1,6 +1,40 @@
-<div class="app-shell">
+<div class="app-shell flex h-screen overflow-hidden bg-surface-ground">
+  <!-- Sidebar -->
   <app-sidebar [(collapsed)]="sidebarCollapsed" />
-  <main class="app-content" [class.sidebar-collapsed]="sidebarCollapsed">
-    <router-outlet />
-  </main>
+
+  <!-- Main Area -->
+  <div class="flex-1 flex flex-column overflow-hidden relative">
+    
+    <!-- Top Bar -->
+    <header class="h-4rem flex align-items-center justify-content-between px-4 bg-card border-bottom-1 border-surface-200 z-5">
+      <div class="flex align-items-center gap-3">
+        <h1 class="text-xl font-bold text-900 m-0">Nexus <span class="text-500 font-medium">ERP</span></h1>
+        <p-divider layout="vertical" />
+        <p-breadcrumb [model]="[{label: 'App'}, {label: 'Dashboard'}]" />
+      </div>
+
+      <div class="flex align-items-center gap-3">
+        <p-button icon="pi pi-search" [text]="true" severity="secondary" rounded />
+        <p-button icon="pi pi-bell" [text]="true" severity="secondary" rounded pBadge value="3" />
+        
+        <p-divider layout="vertical" />
+        
+        <div class="flex align-items-center gap-2 cursor-pointer p-1 border-round hover:bg-surface-100 transition-colors">
+          <p-avatar [label]="currentUser()?.nombreCompleto?.charAt(0) ?? '?'" shape="circle" class="bg-primary text-white" />
+          <div class="hidden md:flex flex-column">
+             <span class="text-sm font-bold text-900 line-height-1">{{ currentUser()?.nombreCompleto }}</span>
+             <span class="text-xs text-600">En línea</span>
+          </div>
+          <i class="pi pi-chevron-down text-xs text-500 ml-1"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-5">
+       <div class="mx-auto" style="max-width: 1400px">
+          <router-outlet />
+       </div>
+    </main>
+  </div>
 </div>

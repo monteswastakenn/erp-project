@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -39,182 +40,226 @@ const PERM_GROUPS = [
   template: `
 <p-toast />
 <p-confirmdialog />
-<div class="um-container" *hasPermission="'user:manage_permissions'; else noPerm">
-  <div class="um-header">
-    <div>
-      <h1 class="page-title"><i class="pi pi-shield"></i> Gestión de Usuarios</h1>
-      <p class="page-sub">Administra usuarios y sus permisos individuales (sin roles)</p>
+
+<div class="h-screen flex flex-column bg-surface-50 overflow-hidden" *hasPermission="'user:manage_permissions'; else noPerm">
+  <!-- Header & Toolbar -->
+  <div class="flex align-items-center justify-content-between px-4 py-3 bg-card border-bottom-1 border-surface-200 shadow-1 z-1">
+    <div class="flex align-items-center gap-3">
+      <div class="p-2 bg-primary-100 border-round-lg">
+         <i class="pi pi-shield text-primary font-bold text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold text-900 m-0">Gestión de Usuarios</h1>
+        <p class="text-xs text-500 m-0 font-medium uppercase tracking-wider">Control de acceso y administración de personal</p>
+      </div>
     </div>
-    <p-button *hasPermission="'user:create'" label="Nuevo usuario" icon="pi pi-user-plus"
-              (onClick)="openCreate()" />
+    
+    <div class="flex align-items-center gap-3">
+      <div class="relative">
+         <i class="pi pi-search absolute left-0 top-50 transform -translate-y-50 ml-3 text-400"></i>
+         <input pInputText [(ngModel)]="search" placeholder="Buscar por nombre, email o usuario..." 
+                class="pl-5 w-15rem md:w-20rem p-inputtext-sm border-round-xl bg-surface-50 border-1 border-surface-200" />
+      </div>
+      <p-button *hasPermission="'user:create'" label="Nuevo Usuario" icon="pi pi-user-plus"
+                (onClick)="openCreate()" raised />
+    </div>
   </div>
 
-  <!-- Search -->
-  <div class="search-bar">
-    <input pInputText [(ngModel)]="search" placeholder="Buscar usuario..." style="width:280px" />
-  </div>
-
-  <!-- Users table -->
-  <div class="table-card">
-    <p-table [value]="filtered()" [paginator]="true" [rows]="10" styleClass="p-datatable-sm p-datatable-striped">
-      <ng-template #header>
-        <tr>
-          <th>Usuario</th>
-          <th>Email</th>
-          <th style="width:120px">Permisos</th>
-          <th style="width:130px">Grupos</th>
-          <th style="width:100px">Acciones</th>
-        </tr>
-      </ng-template>
-      <ng-template #body let-u>
-        <tr>
-          <td>
-            <div class="user-cell">
-              <p-avatar [label]="u.nombreCompleto.charAt(0)" shape="circle" size="normal"
-                        [style]="{'background': '#6c47ff', 'color':'#fff'}" />
-              <div>
-                <span class="user-name">{{ u.nombreCompleto }}</span>
-                <span class="user-un">@{{ u.usuario }}</span>
+  <!-- Table Content -->
+  <div class="flex-1 overflow-y-auto p-4 md:p-5">
+    <div class="bg-card border-round-2xl shadow-2 border-1 border-surface-200 overflow-hidden">
+      <p-table [value]="filtered()" [paginator]="true" [rows]="10" 
+               [rowsPerPageOptions]="[10,20,50]"
+               styleClass="p-datatable-sm no-border"
+               [rowHover]="true">
+        <ng-template #header>
+          <tr class="bg-surface-50 border-bottom-1 border-surface-100">
+            <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest">Usuario</th>
+            <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest">Contacto</th>
+            <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest w-10rem text-center">Permisos</th>
+            <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest w-15rem">Grupos</th>
+            <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest w-8rem text-center">Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-u>
+          <tr class="hover:bg-surface-50 transition-all transition-duration-200 border-bottom-1 border-surface-50">
+            <td class="py-3 px-4">
+              <div class="flex align-items-center gap-3">
+                <p-avatar [label]="u.nombreCompleto.charAt(0)" shape="circle" size="normal"
+                          class="bg-primary-100 text-primary-700 font-bold border-1 border-primary-200 shadow-sm" />
+                <div class="flex flex-column">
+                  <span class="text-sm font-bold text-900">{{ u.nombreCompleto }}</span>
+                  <span class="text-xs text-500 font-medium">@{{ u.usuario }}</span>
+                </div>
               </div>
-            </div>
-          </td>
-          <td style="font-size:.83rem;color:#6b7280">{{ u.email }}</td>
-          <td>
-            <span class="perm-badge">{{ u.permissions.length }} / {{ totalPerms }}</span>
-          </td>
-          <td style="font-size:.82rem;color:#6b7280">
-            {{ getUserGroups(u.id) }}
-          </td>
-          <td>
-            <div class="flex gap-1">
-              <p-button icon="pi pi-pencil" variant="text" size="small"
-                        (onClick)="openEdit(u)" pTooltip="Editar usuario" />
-              <p-button icon="pi pi-key" variant="text" size="small"
-                        (onClick)="openPerms(u)" pTooltip="Gestionar permisos"
-                        [style]="{'color':'#f59e0b'}" />
-              <p-button *hasPermission="'user:delete'" icon="pi pi-trash" variant="text"
-                        severity="danger" size="small"
-                        (onClick)="deleteUser(u)" pTooltip="Eliminar"
-                        [disabled]="u.id === currentUser()?.id" />
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+            </td>
+            <td class="py-3 px-4">
+               <span class="text-sm text-700">{{ u.email }}</span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <p-tag [value]="u.permissions.length + ' / ' + totalPerms" 
+                     severity="secondary" [rounded]="true" class="text-xs font-mono" />
+            </td>
+            <td class="py-3 px-4">
+              <span class="text-xs text-600 font-medium line-clamp-1">{{ getUserGroups(u.id) }}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex justify-content-center gap-1">
+                <p-button icon="pi pi-pencil" [text]="true" size="small"
+                          (onClick)="openEdit(u)" pTooltip="Editar" tooltipPosition="bottom" />
+                <p-button icon="pi pi-key" [text]="true" severity="warn" size="small"
+                          (onClick)="openPerms(u)" pTooltip="Permisos" tooltipPosition="bottom" />
+                <p-button *hasPermission="'user:delete'" icon="pi pi-trash" [text]="true"
+                          severity="danger" size="small"
+                          (onClick)="deleteUser(u)" pTooltip="Eliminar" tooltipPosition="bottom"
+                          [disabled]="u.id === currentUser()?.id" />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+           <tr>
+              <td colspan="5" class="text-center py-8">
+                 <i class="pi pi-users text-4xl text-200 mb-3"></i>
+                 <p class="text-500 m-0 font-medium">No se encontraron usuarios que coincidan con la búsqueda.</p>
+              </td>
+           </tr>
+        </ng-template>
+      </p-table>
+    </div>
   </div>
 </div>
 
 <ng-template #noPerm>
-  <div style="text-align:center;padding:4rem;color:#9ca3af">
-    <i class="pi pi-lock" style="font-size:3rem"></i>
-    <p>No tienes permisos para acceder a esta sección.</p>
+  <div class="h-screen flex flex-column align-items-center justify-content-center bg-surface-50">
+    <div class="text-center p-6 bg-card border-round-3xl shadow-3 border-1 border-surface-200">
+       <i class="pi pi-lock text-6xl text-red-100 mb-4"></i>
+       <h2 class="text-2xl font-bold text-900 m-0 mb-2">Acceso Restringido</h2>
+       <p class="text-500 mb-5">No tienes permisos administrativos para gestionar usuarios.</p>
+       <p-button label="Volver al Inicio" icon="pi pi-home" (onClick)="router.navigate(['/home'])" text />
+    </div>
   </div>
 </ng-template>
 
 <!-- Dialog crear/editar usuario -->
-<p-dialog [header]="editMode ? 'Editar Usuario' : 'Crear Usuario'" [(visible)]="showForm"
-          [modal]="true" [style]="{'width':'520px'}">
-  <div class="flex flex-column gap-3 pt-2">
-    <div class="grid">
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Nombre completo *</label>
-        <input pInputText [(ngModel)]="form.nombreCompleto" />
+<p-dialog [header]="editMode ? 'Editar Perfil de Usuario' : 'Registrar Nuevo Usuario'" [(visible)]="showForm"
+          [modal]="true" [style]="{width: '500px'}" [draggable]="false" [resizable]="false"
+          styleClass="p-fluid border-round-2xl">
+  <div class="flex flex-column gap-4 pt-4">
+    <div class="field m-0">
+      <label class="text-sm font-bold text-700 block mb-2">Nombre Completo *</label>
+      <input pInputText [(ngModel)]="form.nombreCompleto" placeholder="Ej. Juan Pérez" />
+    </div>
+    
+    <div class="grid grid-nogutter">
+      <div class="col-6 pr-2">
+        <label class="text-sm font-bold text-700 block mb-2">Nombre de Usuario *</label>
+        <input pInputText [(ngModel)]="form.usuario" placeholder="juanp" />
       </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Usuario *</label>
-        <input pInputText [(ngModel)]="form.usuario" />
-      </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Email *</label>
-        <input pInputText [(ngModel)]="form.email" type="email" />
-      </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">{{ editMode ? 'Nueva contraseña' : 'Contraseña *' }}</label>
-        <p-password [(ngModel)]="form.password" [feedback]="true" [toggleMask]="true"
-                    styleClass="w-full" [inputStyle]="{'width':'100%'}"
-                    [placeholder]="editMode ? 'Dejar en blanco para mantener' : ''" />
-      </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Teléfono</label>
-        <input pInputText [(ngModel)]="form.telefono" />
-      </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Dirección</label>
-        <input pInputText [(ngModel)]="form.direccion" />
-      </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Fecha de nacimiento</label>
-        <input pInputText [(ngModel)]="form.fechaNacimiento" type="date" />
+      <div class="col-6 pl-2">
+        <label class="text-sm font-bold text-700 block mb-2">Correo Electrónico *</label>
+        <input pInputText [(ngModel)]="form.email" type="email" placeholder="email@ejemplo.com" />
       </div>
     </div>
+
+    <div class="field m-0">
+      <label class="text-sm font-bold text-700 block mb-2">{{ editMode ? 'Actualizar Contraseña (Opcional)' : 'Contraseña de Acceso *' }}</label>
+      <p-password [(ngModel)]="form.password" [feedback]="!editMode" [toggleMask]="true" appendTo="body"
+                  [placeholder]="editMode ? 'Dejar vacío para mantener actual' : 'Mínimo 6 caracteres'"
+                  [inputStyle]="{width:'100%', padding:'0.75rem'}" />
+    </div>
+
+    <div class="grid grid-nogutter">
+      <div class="col-6 pr-2">
+        <label class="text-sm font-bold text-700 block mb-2">Teléfono</label>
+        <input pInputText [(ngModel)]="form.telefono" placeholder="+123 456 789" />
+      </div>
+      <div class="col-6 pl-2">
+        <label class="text-sm font-bold text-700 block mb-2">F. de Nacimiento</label>
+        <input pInputText [(ngModel)]="form.fechaNacimiento" type="date" class="p-inputtext" />
+      </div>
+    </div>
+
+    <div class="field m-0">
+      <label class="text-sm font-bold text-700 block mb-2">Dirección de Contacto</label>
+      <input pInputText [(ngModel)]="form.direccion" placeholder="Calle, Ciudad, Código Postal" />
+    </div>
+
     @if (formMsg) {
-      <p [style]="{'color': formOk ? '#22c55e' : '#ef4444', 'font-size':'.875rem'}">{{ formMsg }}</p>
+       <div class="p-3 border-round-lg text-sm font-bold text-center" 
+            [style.background]="formOk ? '#22c55e15' : '#ef444415'"
+            [style.color]="formOk ? '#22c55e' : '#ef4444'">
+          {{ formMsg }}
+       </div>
     }
   </div>
   <ng-template #footer>
-    <p-button label="Cancelar" variant="text" (onClick)="showForm = false" />
-    <p-button [label]="editMode ? 'Actualizar' : 'Crear'" icon="pi pi-check" (onClick)="saveUser()" />
+    <div class="flex gap-2 pt-3">
+       <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="showForm = false" class="flex-1" />
+       <p-button [label]="editMode ? 'Guardar Cambios' : 'Crear Usuario'" icon="pi pi-check" 
+                 (onClick)="saveUser()" raised class="flex-1" />
+    </div>
   </ng-template>
 </p-dialog>
 
 <!-- Dialog permisos -->
-<p-dialog header="Gestionar Permisos" [(visible)]="showPerms" [modal]="true" [style]="{'width':'600px'}">
+<p-dialog header="Privilegios de Acceso" [(visible)]="showPerms" [modal]="true" 
+          [style]="{width: '550px'}" [draggable]="false" [resizable]="false"
+          styleClass="border-round-2xl overflow-hidden">
   @if (selectedUser) {
-    <div class="pt-2">
-      <div class="flex align-items-center gap-2 mb-3">
-        <p-avatar [label]="selectedUser.nombreCompleto.charAt(0)" shape="circle"
-                  [style]="{'background':'#6c47ff','color':'#fff'}" />
-        <div>
-          <strong>{{ selectedUser.nombreCompleto }}</strong>
-          <p class="m-0 text-sm text-color-secondary">@{{ selectedUser.usuario }}</p>
+    <div class="pt-3">
+      <div class="flex align-items-center gap-3 mb-4 p-3 bg-surface-50 border-round-2xl border-1 border-surface-100">
+        <p-avatar [label]="selectedUser.nombreCompleto.charAt(0)" shape="circle" size="large"
+                  class="bg-primary text-white border-2 border-white shadow-2" />
+        <div class="flex flex-column gap-1">
+          <strong class="text-900">{{ selectedUser.nombreCompleto }}</strong>
+          <span class="text-xs text-500 font-bold uppercase tracking-wider">@{{ selectedUser.usuario }}</span>
         </div>
         <div class="ml-auto flex gap-2">
-          <p-button label="Todo" size="small" variant="outlined" (onClick)="toggleAll(true)" />
-          <p-button label="Ninguno" size="small" variant="outlined" severity="secondary" (onClick)="toggleAll(false)" />
+          <p-button icon="pi pi-check-square" size="small" [text]="true" (onClick)="toggleAll(true)" pTooltip="Todo" />
+          <p-button icon="pi pi-stop" size="small" [text]="true" severity="secondary" (onClick)="toggleAll(false)" pTooltip="Ninguno" />
         </div>
       </div>
 
-      @for (pg of permGroups; track pg.label) {
-        <div class="perm-group-section">
-          <div class="perm-group-header">
-            <i [class]="'pi ' + pg.icon"></i>
-            <span>{{ pg.label }}</span>
+      <div class="overflow-y-auto max-h-30rem px-2 flex flex-column gap-4 pb-4">
+        @for (pg of permGroups; track pg.label) {
+          <div class="flex flex-column gap-3">
+            <div class="flex align-items-center gap-2 px-1 border-bottom-1 border-surface-100 pb-2">
+              <i [class]="'pi ' + pg.icon + ' text-primary font-bold text-sm'"></i>
+              <span class="text-xs font-black uppercase text-700 tracking-widest">{{ pg.label }}</span>
+            </div>
+            <div class="grid grid-nogutter gap-3 px-2">
+              @for (p of pg.perms; track p) {
+                <div class="col-12 md:col-6 flex align-items-center gap-2 hover:bg-surface-50 p-2 border-round-lg transition-colors transition-duration-150">
+                  <p-checkbox [binary]="true" [(ngModel)]="tempPerms[p]" [inputId]="p" />
+                  <label [for]="p" class="text-xs font-mono text-600 cursor-pointer select-none">{{ p }}</label>
+                </div>
+              }
+            </div>
           </div>
-          <div class="perm-checkboxes">
-            @for (p of pg.perms; track p) {
-              <div class="perm-check-item">
-                <p-checkbox [binary]="true" [(ngModel)]="tempPerms[p]" [inputId]="p" />
-                <label [for]="p">{{ p }}</label>
-              </div>
-            }
-          </div>
-        </div>
-      }
+        }
+      </div>
     </div>
   }
   <ng-template #footer>
-    <p-button label="Cancelar" variant="text" (onClick)="showPerms = false" />
-    <p-button label="Guardar permisos" icon="pi pi-key" (onClick)="savePerms()" />
+    <div class="p-3 border-top-1 border-surface-100 flex gap-2">
+       <p-button label="Descartar" [text]="true" severity="secondary" (onClick)="showPerms = false" class="flex-1" />
+       <p-button label="Actualizar Permisos" icon="pi pi-shield" (onClick)="savePerms()" raised class="flex-1" />
+    </div>
   </ng-template>
 </p-dialog>
-  `,
+`,
   styles: [`
-    .um-container { padding:1.5rem; max-width:1200px; margin:0 auto; }
-    .um-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; background:#fff; padding:1.25rem 1.5rem; border-radius:14px; box-shadow:0 1px 6px rgba(0,0,0,.06); }
-    .page-title { font-size:1.4rem; font-weight:800; color:#0f0a2e; margin:0; display:flex; align-items:center; gap:.5rem; }
-    .page-sub { color:#9ca3af; font-size:.875rem; margin:.25rem 0 0; }
-    .search-bar { margin-bottom:1rem; }
-    .table-card { background:#fff; border-radius:14px; box-shadow:0 1px 8px rgba(0,0,0,.06); overflow:hidden; }
-    .user-cell { display:flex; align-items:center; gap:.65rem; }
-    .user-name { display:block; font-weight:600; font-size:.875rem; color:#0f0a2e; }
-    .user-un { display:block; font-size:.75rem; color:#9ca3af; }
-    .perm-badge { font-size:.78rem; background:#e9d5ff; color:#7c3aed; padding:.2rem .6rem; border-radius:20px; font-weight:600; }
-    .field-label { font-weight:600; font-size:.875rem; color:#374151; }
-    .perm-group-section { margin-bottom:1rem; }
-    .perm-group-header { display:flex; align-items:center; gap:.5rem; font-weight:700; font-size:.9rem; color:#0f0a2e; margin-bottom:.65rem; padding:.5rem .75rem; background:#f9fafb; border-radius:8px; }
-    .perm-checkboxes { display:grid; grid-template-columns:repeat(2,1fr); gap:.5rem; padding:0 .5rem; }
-    .perm-check-item { display:flex; align-items:center; gap:.5rem; }
-    .perm-check-item label { font-size:.8rem; font-family:monospace; color:#374151; cursor:pointer; }
+    :host ::ng-deep .no-border .p-datatable-tbody > tr > td { border: none !important; }
+    :host ::ng-deep .p-dialog-header { padding: 1.5rem !important; }
+    :host ::ng-deep .p-dialog-content { padding: 0 1.5rem 1.5rem 1.5rem !important; }
+    :host ::ng-deep .p-dialog-footer { padding: 0 1.5rem 1.5rem 1.5rem !important; border: none !important; }
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   `]
 })
 export class UserManagementComponent {
@@ -241,12 +286,13 @@ export class UserManagementComponent {
     const s = this.search.toLowerCase();
     return this.ps.users().filter(u =>
       !s || u.nombreCompleto.toLowerCase().includes(s)
-        || u.email.toLowerCase().includes(s)
-        || u.usuario.toLowerCase().includes(s)
+      || u.email.toLowerCase().includes(s)
+      || u.usuario.toLowerCase().includes(s)
     );
   });
 
-  constructor(private ps: PermissionService, private msg: MessageService, private confirm: ConfirmationService) {}
+  constructor(private ps: PermissionService, private msg: MessageService,
+    private confirm: ConfirmationService, public router: Router) { }
 
   getUserGroups(uid: string) {
     return this.ps.groups().filter(g => g.memberIds.includes(uid)).map(g => g.nombre).join(', ') || '—';

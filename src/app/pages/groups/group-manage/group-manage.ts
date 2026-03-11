@@ -29,130 +29,180 @@ import { HasPermissionDirective } from '../../../directives/has-permission.direc
   template: `
 <p-toast />
 <p-confirmdialog />
-<div class="manage-container">
-  <div class="manage-header">
-    <p-button icon="pi pi-arrow-left" variant="text" size="small"
-              (onClick)="router.navigate(['/home/group', groupId])" />
-    <div>
-      <h1 class="page-title">Gestión del Grupo</h1>
-      <p class="page-sub" [style]="{'color': group()?.color}">{{ group()?.nombre }}</p>
+
+<div class="h-screen flex flex-column bg-surface-50 overflow-hidden">
+  <!-- Header -->
+  <div class="flex align-items-center justify-content-between px-4 py-3 bg-card border-bottom-1 border-surface-200 shadow-1 z-1">
+    <div class="flex align-items-center gap-3">
+      <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" 
+                (onClick)="router.navigate(['/home/group', groupId])" />
+      <div class="flex align-items-center gap-3">
+        <div class="p-2 border-round-lg shadow-sm" [style.background]="group()?.color + '20'">
+           <i class="pi pi-cog font-bold text-xl" [style.color]="group()?.color"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-900 m-0">Gestión del Grupo</h1>
+          <p class="text-xs font-bold m-0 uppercase tracking-widest" [style.color]="group()?.color">
+            {{ group()?.nombre }}
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="manage-grid">
-    <!-- Configuración básica -->
-    <div class="card-section" *hasPermission="['group:edit']">
-      <h2 class="section-title"><i class="pi pi-cog"></i> Configuración</h2>
-      <div class="flex flex-column gap-3">
-        <div class="flex flex-column gap-1">
-          <label class="field-label">Nombre del grupo</label>
-          <input pInputText [(ngModel)]="editNombre" />
-        </div>
-        <div class="flex flex-column gap-1">
-          <label class="field-label">Descripción</label>
-          <input pInputText [(ngModel)]="editDesc" />
-        </div>
-        <div class="flex flex-column gap-1">
-          <label class="field-label">Modelo LLM</label>
-          <input pInputText [(ngModel)]="editLLM" placeholder="Ej. GPT-4o, Claude 3.5..." />
-        </div>
-        <div class="flex align-items-center gap-3">
-          <label class="field-label">Color</label>
-          <p-colorpicker [(ngModel)]="editColor" format="hex" />
-        </div>
-        <p-button label="Guardar configuración" icon="pi pi-check" (onClick)="saveConfig()" styleClass="p-button-sm" />
-      </div>
-
-      <p-divider />
-
-      <div *hasPermission="'group:delete'">
-        <h3 class="danger-title">Zona de peligro</h3>
-        <p class="danger-desc">Eliminar el grupo eliminará toda su información permanentemente.</p>
-        <p-button label="Eliminar grupo" icon="pi pi-trash" severity="danger"
-                  variant="outlined" size="small" (onClick)="eliminarGrupo()" />
-      </div>
-    </div>
-
-    <!-- Miembros -->
-    <div class="card-section">
-      <div class="section-header-row">
-        <h2 class="section-title"><i class="pi pi-users"></i> Miembros ({{ members().length }})</h2>
-        <p-button *hasPermission="'group:add_member'" label="Añadir miembro" icon="pi pi-user-plus"
-                  size="small" (onClick)="showAdd = true" />
-      </div>
-
-      <p-table [value]="members()" styleClass="p-datatable-sm">
-        <ng-template #header>
-          <tr>
-            <th>Usuario</th>
-            <th>Email</th>
-            <th>Permisos</th>
-            <th style="width:80px"></th>
-          </tr>
-        </ng-template>
-        <ng-template #body let-u>
-          <tr>
-            <td>
-              <div class="user-cell">
-                <p-avatar [label]="u.nombreCompleto.charAt(0)" shape="circle" size="normal"
-                          [style]="{'background': group()?.color, 'color':'#fff'}" />
-                <div>
-                  <span class="user-name">{{ u.nombreCompleto }}</span>
-                  <span class="user-username">@{{ u.usuario }}</span>
+  <!-- Content -->
+  <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-7">
+    <div class="max-width-1100 mx-auto">
+      <div class="grid">
+        <!-- Configuration Side -->
+        <div class="col-12 lg:col-4">
+          <div class="flex flex-column gap-4">
+            <div class="bg-card p-5 border-round-3xl shadow-2 border-1 border-surface-200" *hasPermission="['group:edit']">
+              <h2 class="text-lg font-bold text-900 m-0 mb-4 flex align-items-center gap-2">
+                <i class="pi pi-sliders-h text-primary"></i> Configuración
+              </h2>
+              
+              <div class="flex flex-column gap-4">
+                <div class="field m-0">
+                  <label class="text-xs font-black text-500 uppercase tracking-widest block mb-2">Nombre del Grupo</label>
+                  <input pInputText [(ngModel)]="editNombre" class="w-full p-3 border-round-xl" />
                 </div>
+                
+                <div class="field m-0">
+                  <label class="text-xs font-black text-500 uppercase tracking-widest block mb-2">Descripción</label>
+                  <input pInputText [(ngModel)]="editDesc" class="w-full p-3 border-round-xl" />
+                </div>
+
+                <div class="field m-0">
+                  <label class="text-xs font-black text-500 uppercase tracking-widest block mb-2">Modelo LLM</label>
+                  <input pInputText [(ngModel)]="editLLM" placeholder="Ej. GPT-4o, Claude 3.5..." class="w-full p-3 border-round-xl" />
+                </div>
+
+                <div class="flex align-items-center justify-content-between p-3 bg-surface-50 border-round-2xl border-1 border-surface-100">
+                  <span class="text-sm font-bold text-700">Color Distintivo</span>
+                  <p-colorpicker [(ngModel)]="editColor" format="hex" />
+                </div>
+
+                <p-button label="Guardar Cambios" icon="pi pi-check" (onClick)="saveConfig()" raised />
               </div>
-            </td>
-            <td style="font-size:.83rem;color:#6b7280">{{ u.email }}</td>
-            <td>
-              <span class="perm-count">{{ u.permissions.length }} permisos</span>
-            </td>
-            <td>
-              <p-button *hasPermission="'group:remove_member'"
-                        icon="pi pi-user-minus" variant="text" severity="danger" size="small"
-                        (onClick)="removeMember(u)" pTooltip="Remover del grupo"
-                        [disabled]="u.id === currentUser()?.id" />
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="bg-red-50 p-5 border-round-3xl border-1 border-red-100 shadow-sm" *hasPermission="'group:delete'">
+              <h3 class="text-red-600 text-sm font-black uppercase tracking-widest m-0 mb-2">Zona de Peligro</h3>
+              <p class="text-xs text-red-400 m-0 mb-4 font-medium leading-relaxed">
+                Eliminar el grupo borrará todos los tickets, historial y configuraciones de forma permanente.
+              </p>
+              <p-button label="Eliminar Grupo" icon="pi pi-trash" severity="danger"
+                        [outlined]="true" (onClick)="eliminarGrupo()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Members Table -->
+        <div class="col-12 lg:col-8">
+          <div class="bg-card border-round-3xl shadow-2 border-1 border-surface-200 overflow-hidden">
+            <div class="p-4 bg-surface-50 border-bottom-1 border-surface-100 flex align-items-center justify-content-between">
+              <div class="flex align-items-center gap-3">
+                <div class="p-2 bg-primary-100 border-round-lg text-primary">
+                  <i class="pi pi-users font-bold"></i>
+                </div>
+                <h2 class="text-lg font-bold text-900 m-0">Miembros</h2>
+              </div>
+              <div class="flex align-items-center gap-3">
+                 <p-tag [value]="members().length + ' miembros'" severity="secondary" [rounded]="true" />
+                 <p-button *hasPermission="'group:add_member'" label="Añadir" icon="pi pi-user-plus"
+                           size="small" (onClick)="showAdd = true" raised />
+              </div>
+            </div>
+
+            <p-table [value]="members()" styleClass="p-datatable-sm no-border">
+              <ng-template #header>
+                <tr class="bg-card">
+                  <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest">Miembro</th>
+                  <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest">Email</th>
+                  <th class="py-3 px-4 text-xs font-bold text-500 uppercase tracking-widest w-6rem text-center">Acción</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-u>
+                <tr class="hover:bg-surface-50 transition-all transition-duration-200">
+                  <td class="py-3 px-4">
+                    <div class="flex align-items-center gap-3">
+                      <p-avatar [label]="u.nombreCompleto.charAt(0)" shape="circle" size="normal"
+                                [style]="{'background': group()?.color + '20', 'color': group()?.color}"
+                                class="font-bold border-1 border-surface-100 shadow-sm" />
+                      <div class="flex flex-column">
+                        <span class="text-sm font-bold text-900">{{ u.nombreCompleto }}</span>
+                        <span class="text-xs text-500 font-medium tracking-tight">@{{ u.usuario }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3 px-4 text-sm text-600 font-medium">
+                    {{ u.email }}
+                  </td>
+                  <td class="py-3 px-4 text-center">
+                    <p-button *hasPermission="'group:remove_member'"
+                              icon="pi pi-user-minus" [text]="true" severity="danger" size="small"
+                              (onClick)="removeMember(u)" pTooltip="Remover"
+                              [disabled]="u.id === currentUser()?.id" />
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template #emptymessage>
+                <tr>
+                   <td colspan="3" class="text-center py-8">
+                     <i class="pi pi-inbox text-4xl text-200 mb-3"></i>
+                     <p class="text-500 m-0">No hay miembros registrados.</p>
+                   </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Dialog añadir miembro -->
-<p-dialog header="Añadir miembro por email" [(visible)]="showAdd" [modal]="true" [style]="{'width':'380px'}">
-  <div class="flex flex-column gap-3 pt-2">
-    <div class="flex flex-column gap-1">
-      <label class="field-label">Email del usuario</label>
-      <input pInputText [(ngModel)]="addEmail" placeholder="usuario@ejemplo.com" type="email" />
+<p-dialog header="Invitar Miembro" [(visible)]="showAdd" [modal]="true" [style]="{width: '400px'}"
+          [draggable]="false" [resizable]="false" styleClass="border-round-2xl overflow-hidden p-fluid">
+  <div class="flex flex-column gap-4 pt-4">
+    <div class="field m-0 text-center">
+       <div class="inline-flex p-4 bg-primary-50 border-round-circle mb-3">
+          <i class="pi pi-envelope text-primary text-3xl"></i>
+       </div>
+       <p class="text-sm text-600 line-height-3 m-0">Ingresa el correo electrónico del usuario para invitarlo a colaborar en este grupo.</p>
     </div>
+
+    <div class="field m-0">
+      <label class="text-xs font-black text-500 uppercase tracking-widest block mb-2">Correo Electrónico</label>
+      <input pInputText [(ngModel)]="addEmail" placeholder="usuario@empresa.com" type="email" class="p-3 border-round-xl" />
+    </div>
+
     @if (addMsg) {
-      <p [style]="{'color': addOk ? '#22c55e' : '#ef4444', 'font-size':'.875rem'}">{{ addMsg }}</p>
+       <div class="p-3 border-round-xl text-xs font-bold text-center" 
+            [style.background]="addOk ? '#22c55e15' : '#ef444415'"
+            [style.color]="addOk ? '#22c55e' : '#ef4444'">
+          {{ addMsg }}
+       </div>
     }
   </div>
   <ng-template #footer>
-    <p-button label="Cancelar" variant="text" (onClick)="showAdd = false; addMsg = ''" />
-    <p-button label="Añadir" icon="pi pi-check" (onClick)="addMember()" />
+    <div class="flex gap-2 pt-2">
+      <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="showAdd = false; addMsg = ''" class="flex-1" />
+      <p-button label="Enviar Invitación" icon="pi pi-paper-plane" (onClick)="addMember()" raised class="flex-1" />
+    </div>
   </ng-template>
 </p-dialog>
-  `,
+`,
   styles: [`
-    .manage-container { padding:1.5rem; max-width:1100px; margin:0 auto; }
-    .manage-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; background:#fff; padding:1rem 1.25rem; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.06); }
-    .page-title { font-size:1.3rem; font-weight:800; color:#0f0a2e; margin:0; }
-    .page-sub { margin:.15rem 0 0; font-size:.9rem; font-weight:600; }
-    .manage-grid { display:grid; grid-template-columns:350px 1fr; gap:1.25rem; }
-    @media(max-width:900px) { .manage-grid { grid-template-columns:1fr; } }
-    .card-section { background:#fff; border-radius:14px; padding:1.5rem; box-shadow:0 1px 8px rgba(0,0,0,.06); }
-    .section-title { font-size:1rem; font-weight:700; color:#0f0a2e; margin:0 0 1.25rem; display:flex; align-items:center; gap:.5rem; }
-    .section-header-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
-    .field-label { font-weight:600; font-size:.875rem; color:#374151; }
-    .danger-title { font-size:.95rem; font-weight:700; color:#ef4444; margin:0 0 .5rem; }
-    .danger-desc { font-size:.83rem; color:#9ca3af; margin:0 0 .85rem; }
-    .user-cell { display:flex; align-items:center; gap:.65rem; }
-    .user-name { display:block; font-weight:600; font-size:.875rem; color:#0f0a2e; }
-    .user-username { display:block; font-size:.75rem; color:#9ca3af; }
-    .perm-count { font-size:.78rem; background:#f3f4f6; color:#6b7280; padding:.2rem .55rem; border-radius:20px; }
+    .max-width-1100 { max-width: 1100px; }
+    :host ::ng-deep .no-border .p-datatable-tbody > tr > td { border: none !important; }
+    :host ::ng-deep .p-dialog-header { padding: 1.5rem !important; border: none !important; }
+    :host ::ng-deep .p-dialog-content { padding: 0 1.5rem 1.5rem 1.5rem !important; }
+    :host ::ng-deep .p-dialog-footer { padding: 0 1.5rem 1.5rem 1.5rem !important; border: none !important; }
+    :host ::ng-deep .p-colorpicker-preview { border-radius: 8px; width: 32px; height: 32px; border: 2px solid #fff; box-shadow: 0 0 0 1px #e2e8f0; }
   `]
 })
 export class GroupManageComponent implements OnInit {
@@ -172,8 +222,8 @@ export class GroupManageComponent implements OnInit {
   currentUser = computed(() => this.ps.currentUser());
 
   constructor(private route: ActivatedRoute, public router: Router,
-              private ps: PermissionService, private msg: MessageService,
-              private confirm: ConfirmationService) {}
+    private ps: PermissionService, private msg: MessageService,
+    private confirm: ConfirmationService) { }
 
   ngOnInit() {
     this.groupId = this.route.snapshot.paramMap.get('id') ?? '';

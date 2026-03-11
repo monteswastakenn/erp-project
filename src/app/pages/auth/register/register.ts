@@ -63,20 +63,20 @@ import { PermissionService } from '../../../services/permission.service';
 
     <p-button label="Crear cuenta" icon="pi pi-user-plus" styleClass="w-full mt-4 justify-content-center"
               [loading]="loading" (onClick)="register()"
-              [style]="{'background':'#6c47ff','border-color':'#6c47ff','font-weight':'700'}" />
+              [style]="{'background':'#0ea5e9','border-color':'#0ea5e9','font-weight':'700'}" />
     <p-divider />
-    <div class="text-center" style="font-size:.88rem;color:#4a3a8a">
+    <div class="text-center" style="font-size:.88rem;color:#1e3a5f">
       ¿Ya tienes cuenta?
       <p-button label="Inicia sesión" variant="text" (onClick)="router.navigate(['/login'])"
-                [style]="{'color':'#6c47ff','font-weight':'700','font-size':'.88rem'}" />
+                [style]="{'color':'#0ea5e9','font-weight':'700','font-size':'.88rem'}" />
     </div>
   </div>
 </div>
   `,
   styles: [`
     .register-wrap { min-height:100vh; background:#f8f7ff; display:flex; align-items:center; justify-content:center; padding:2rem; }
-    .register-card { background:#fff; border-radius:20px; padding:2.5rem; width:100%; max-width:680px; box-shadow:0 4px 24px rgba(108,71,255,.1); }
-    .reg-title { font-size:1.75rem; font-weight:800; color:#0f0a2e; margin:0; }
+    .register-card { background:#fff; border-radius:20px; padding:2.5rem; width:100%; max-width:680px; box-shadow:0 4px 24px rgba(14,165,233,.1); }
+    .reg-title { font-size:1.75rem; font-weight:800; color:#0c1a2e; margin:0; }
     .reg-sub { color:#6b7280; margin:.35rem 0 0; }
     .field-label { font-weight:600; font-size:.875rem; color:#374151; }
   `]

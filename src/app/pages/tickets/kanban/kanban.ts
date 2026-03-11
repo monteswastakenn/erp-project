@@ -14,17 +14,18 @@ import { DialogModule } from 'primeng/dialog';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { DatePickerModule } from 'primeng/datepicker';
+import { DividerModule } from 'primeng/divider';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { PermissionService, Ticket, TicketStatus, TicketPriority, PRIORITY_MAP } from '../../../services/permission.service';
 import { HasPermissionDirective } from '../../../directives/has-permission.directive';
 
 const COLUMNS: { status: TicketStatus; label: string; icon: string; color: string }[] = [
-  { status: 'pendiente',   label: 'Pendiente',   icon: 'pi-clock',        color: '#f59e0b' },
-  { status: 'en_progreso', label: 'En Progreso',  icon: 'pi-spinner',      color: '#3b82f6' },
-  { status: 'revision',    label: 'Revisión',     icon: 'pi-eye',          color: '#8b5cf6' },
-  { status: 'hecho',       label: 'Hecho',        icon: 'pi-check-circle', color: '#22c55e' },
-  { status: 'bloqueado',   label: 'Bloqueado',    icon: 'pi-ban',          color: '#ef4444' },
+  { status: 'pendiente', label: 'Pendiente', icon: 'pi-clock', color: '#f59e0b' },
+  { status: 'en_progreso', label: 'En Progreso', icon: 'pi-spinner', color: '#3b82f6' },
+  { status: 'revision', label: 'Revisión', icon: 'pi-eye', color: '#8b5cf6' },
+  { status: 'hecho', label: 'Hecho', icon: 'pi-check-circle', color: '#22c55e' },
+  { status: 'bloqueado', label: 'Bloqueado', icon: 'pi-ban', color: '#ef4444' },
 ];
 
 @Component({
@@ -35,151 +36,169 @@ const COLUMNS: { status: TicketStatus; label: string; icon: string; color: strin
     ButtonModule, CardModule, TagModule, BadgeModule, AvatarModule,
     TooltipModule, SelectButtonModule, InputTextModule,
     DialogModule, TextareaModule, SelectModule,
-    DatePickerModule, ToastModule, HasPermissionDirective
+    DatePickerModule, DividerModule, ToastModule, HasPermissionDirective
   ],
   providers: [MessageService],
   template: `
 <p-toast />
-<div class="kanban-container">
+<div class="h-screen flex flex-column overflow-hidden bg-surface-50">
   <!-- Toolbar -->
-  <div class="kanban-toolbar">
-    <div class="toolbar-left">
-      <p-button icon="pi pi-arrow-left" variant="text" size="small"
-                (onClick)="router.navigate(['/home/group', groupId])" pTooltip="Volver al dashboard" />
-      <span class="board-title">Tablero Kanban</span>
-      <span class="group-name" [style]="{'color': group()?.color}">{{ group()?.nombre }}</span>
+  <div class="flex align-items-center justify-content-between px-4 py-3 bg-card border-bottom-1 border-surface-200 shadow-1 z-1">
+    <div class="flex align-items-center gap-3">
+      <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary"
+                (onClick)="router.navigate(['/home/group', groupId])" />
+      <div>
+        <h1 class="text-xl font-bold text-900 m-0">Panel Kanban</h1>
+        <p class="text-xs text-500 m-0 font-medium" [style.color]="group()?.color">{{ group()?.nombre }}</p>
+      </div>
     </div>
-    <div class="toolbar-right">
-      <!-- Filtros rápidos -->
-      <p-button label="Mis tickets" [outlined]="filterMode() !== 'mine'" size="small"
-                (onClick)="filterMode.set(filterMode() === 'mine' ? 'all' : 'mine')"
-                [style]="filterMode() === 'mine' ? {'background': group()?.color, 'border-color': group()?.color} : {}" />
-      <p-button label="Sin asignar" [outlined]="filterMode() !== 'unassigned'" size="small"
-                (onClick)="filterMode.set(filterMode() === 'unassigned' ? 'all' : 'unassigned')" />
-      <p-button label="Alta prioridad" [outlined]="filterMode() !== 'high'" size="small"
-                (onClick)="filterMode.set(filterMode() === 'high' ? 'all' : 'high')" />
-      <p-button *hasPermission="'ticket:create'" label="Nuevo" icon="pi pi-plus"
-                (onClick)="openCreate()" styleClass="p-button-sm" />
+    
+    <div class="flex align-items-center gap-2">
+      <p-selectButton [options]="[
+        {label: 'Todos', value: 'all'},
+        {label: 'Mis', value: 'mine'},
+        {label: 'Alta', value: 'high'}
+      ]" [(ngModel)]="localFilter" (onChange)="filterMode.set(localFilter)"></p-selectButton>
+      
+      <p-divider layout="vertical" />
+      
+      <p-button *hasPermission="'ticket:create'" label="Nuevo Ticket" icon="pi pi-plus"
+                (onClick)="openCreate()" raised severity="primary" />
     </div>
   </div>
 
-  <!-- Columns -->
-  <div class="kanban-board">
-    @for (col of columns; track col.status) {
-      <div class="kanban-col"
-           (dragover)="$event.preventDefault()"
-           (drop)="onDrop($event, col.status)">
-        <div class="col-header" [style]="{'--cc': col.color}">
-          <div class="col-title-row">
-            <i [class]="'pi ' + col.icon" [style]="{'color': col.color}"></i>
-            <span class="col-title">{{ col.label }}</span>
+  <!-- Board Area -->
+  <div class="flex-1 overflow-x-auto p-4">
+    <div class="flex gap-4 h-full min-w-max">
+      @for (col of columns; track col.status) {
+        <div class="kanban-column flex flex-column bg-surface-100 border-round-xl w-20rem shadow-1 border-1 border-surface-200"
+             (dragover)="$event.preventDefault()"
+             (drop)="onDrop($event, col.status)">
+          
+          <!-- Column Header -->
+          <div class="p-3 flex align-items-center justify-content-between border-bottom-1 border-surface-200 bg-card border-round-top-xl">
+            <div class="flex align-items-center gap-2">
+              <i [class]="'pi ' + col.icon" [style.color]="col.color"></i>
+              <span class="font-bold text-800 uppercase text-xs tracking-wider">{{ col.label }}</span>
+            </div>
+            <p-badge [value]="getColTickets(col.status).length" [style]="{'background': col.color}" />
           </div>
-          <span class="col-badge" [style]="{'background': col.color + '22', 'color': col.color}">
-            {{ getColTickets(col.status).length }}
-          </span>
-        </div>
 
-        <div class="col-body">
-          @for (t of getColTickets(col.status); track t.id) {
-            <div class="ticket-card"
-                 draggable="true"
-                 (dragstart)="onDragStart($event, t)"
-                 (click)="irTicket(t)">
-              <div class="tc-priority-bar" [style]="{'background': getPrioColor(t.prioridad)}"></div>
-              <div class="tc-body">
-                <span class="tc-title">{{ t.titulo }}</span>
-                @if (t.fechaLimite) {
-                  <span class="tc-deadline" [class.overdue]="isOverdue(t.fechaLimite)">
-                    <i class="pi pi-calendar"></i> {{ formatDate(t.fechaLimite) }}
-                  </span>
-                }
-                <div class="tc-footer">
-                  <span class="tc-prio" [style]="{'color': getPrioColor(t.prioridad)}">{{ t.prioridad }}</span>
-                  @if (getAssignee(t.asignadoA); as name) {
-                    <p-avatar [label]="name.charAt(0)" shape="circle" size="normal"
-                              [style]="{'background': group()?.color, 'color':'#fff','width':'26px','height':'26px','font-size':'.75rem'}"
-                              [pTooltip]="name" tooltipPosition="top" />
-                  } @else {
-                    <span class="tc-unassigned">Sin asignar</span>
-                  }
+          <!-- Column Body (Scrollable) -->
+          <div class="flex-1 overflow-y-auto p-2 flex flex-column gap-2 kanban-drop-zone">
+            @for (t of getColTickets(col.status); track t.id) {
+              <div class="ticket-card bg-card p-3 border-round-lg shadow-1 border-1 border-surface-200 cursor-grab active:cursor-grabbing transition-all transition-duration-200 hover:shadow-3 hover:border-primary-300 relative overflow-hidden"
+                   draggable="true"
+                   (dragstart)="onDragStart($event, t)"
+                   (click)="irTicket(t)">
+                
+                <!-- Left Accent -->
+                <div class="absolute top-0 left-0 w-1 h-full" [style.backgroundColor]="getPrioColor(t.prioridad)"></div>
+                
+                <div class="flex flex-column gap-2">
+                   <div class="flex align-items-start justify-content-between gap-2">
+                      <span class="text-sm font-bold text-900 line-height-2">{{ t.titulo }}</span>
+                      <span class="text-xs font-mono text-400">#{{ t.id }}</span>
+                   </div>
+                   
+                   <p class="text-xs text-600 m-0 line-clamp-2 line-height-3" *ngIf="t.descripcion">
+                      {{ t.descripcion }}
+                   </p>
+
+                   <div class="flex align-items-center justify-content-between mt-1">
+                      <div class="flex align-items-center gap-2">
+                         @if (t.fechaLimite) {
+                           <p-tag severity="secondary" [rounded]="true" class="opacity-80">
+                              <div class="flex align-items-center gap-1 px-1">
+                                 <i class="pi pi-calendar text-xs" [class.text-red-500]="isOverdue(t.fechaLimite)"></i>
+                                 <span class="text-xs font-medium" [class.text-red-500]="isOverdue(t.fechaLimite)">{{ formatDate(t.fechaLimite) }}</span>
+                              </div>
+                           </p-tag>
+                         }
+                      </div>
+                      
+                      @if (getAssignee(t.asignadoA); as name) {
+                        <p-avatar [label]="name.charAt(0)" shape="circle" size="normal"
+                                  class="bg-primary text-white border-1 border-white shadow-1"
+                                  [pTooltip]="name" tooltipPosition="top" 
+                                  [style]="{'width':'24px','height':'24px','font-size':'.7rem'}" />
+                      }
+                   </div>
                 </div>
               </div>
-            </div>
-          }
-          @if (getColTickets(col.status).length === 0) {
-            <div class="col-empty">Arrastra aquí</div>
-          }
+            }
+            
+            @if (getColTickets(col.status).length === 0) {
+              <div class="flex-1 flex flex-column align-items-center justify-content-center border-2 border-dashed border-surface-300 border-round-lg py-5 opacity-40">
+                 <i class="pi pi-plus-circle text-2xl mb-2"></i>
+                 <span class="text-xs font-bold uppercase tracking-tight">Soltar aquí</span>
+              </div>
+            }
+          </div>
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
 </div>
 
+<!-- Transition Layer for dragging -->
+<div #dragPreview class="fixed top-0 left-0 pointer-events-none opacity-0 z-50"></div>
+
 <!-- Dialog Crear Ticket -->
-<p-dialog header="Crear Ticket" [(visible)]="showCreate" [modal]="true" [style]="{'width':'500px'}">
-  <div class="flex flex-column gap-3 pt-2">
-    <div class="flex flex-column gap-1">
-      <label class="field-label">Título *</label>
-      <input pInputText [(ngModel)]="form.titulo" placeholder="Título del ticket" />
+<p-dialog header="Nuevo Ticket" [(visible)]="showCreate" [modal]="true" 
+          [style]="{width: '450px'}" [draggable]="false" [resizable]="false"
+          styleClass="p-fluid border-round-2xl">
+  <div class="flex flex-column gap-4 pt-3">
+    <div class="field m-0">
+      <label class="text-sm font-bold text-700 block mb-2">Asunto del Ticket</label>
+      <input pInputText [(ngModel)]="form.titulo" placeholder="Ej. Bug en el login de nómina" />
     </div>
-    <div class="flex flex-column gap-1">
-      <label class="field-label">Descripción</label>
-      <textarea pTextarea [(ngModel)]="form.descripcion" rows="3" placeholder="Descripción detallada..."></textarea>
+    
+    <div class="field m-0">
+      <label class="text-sm font-bold text-700 block mb-2">Descripción</label>
+      <textarea pTextarea [(ngModel)]="form.descripcion" rows="3" placeholder="Describe los detalles..."></textarea>
     </div>
+    
     <div class="grid">
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Estado</label>
-        <p-select [(ngModel)]="form.status" [options]="statusOptions" optionLabel="label" optionValue="value" />
+      <div class="col-6">
+        <label class="text-sm font-bold text-700 block mb-2">Estado</label>
+        <p-select [(ngModel)]="form.status" [options]="statusOptions" optionLabel="label" optionValue="value" appendTo="body" />
       </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Prioridad</label>
-        <p-select [(ngModel)]="form.prioridad" [options]="priorityOptions" optionLabel="label" optionValue="value" />
+      <div class="col-6">
+        <label class="text-sm font-bold text-700 block mb-2">Prioridad</label>
+        <p-select [(ngModel)]="form.prioridad" [options]="priorityOptions" optionLabel="label" optionValue="value" appendTo="body" />
       </div>
     </div>
+    
     <div class="grid">
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Asignar a</label>
-        <p-select [(ngModel)]="form.asignadoA" [options]="memberOptions()" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Sin asignar" />
+      <div class="col-6">
+        <label class="text-sm font-bold text-700 block mb-2">Asignar a</label>
+        <p-select [(ngModel)]="form.asignadoA" [options]="memberOptions()" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Sin asignar" appendTo="body" />
       </div>
-      <div class="col-6 flex flex-column gap-1">
-        <label class="field-label">Fecha límite</label>
-        <p-datepicker [(ngModel)]="form.fechaLimite" dateFormat="dd/mm/yy" [showIcon]="true" />
+      <div class="col-6">
+        <label class="text-sm font-bold text-700 block mb-2">Vencimiento</label>
+        <p-datepicker [(ngModel)]="form.fechaLimite" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" />
       </div>
     </div>
   </div>
-  <ng-template #footer>
-    <p-button label="Cancelar" variant="text" (onClick)="showCreate = false" />
-    <p-button label="Crear ticket" icon="pi pi-check" (onClick)="crearTicket()" [disabled]="!form.titulo.trim()" />
+  <ng-template pTemplate="footer">
+     <div class="flex gap-2 pt-2">
+        <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="showCreate = false" class="flex-1" />
+        <p-button label="Crear Ticket" icon="pi pi-check" (onClick)="crearTicket()" [disabled]="!form.titulo.trim()" class="flex-1" />
+     </div>
   </ng-template>
 </p-dialog>
-  `,
+`,
   styles: [`
-    .kanban-container { padding:1.25rem; height:calc(100vh - 80px); display:flex; flex-direction:column; }
-    .kanban-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem; background:#fff; padding:1rem 1.25rem; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.06); }
-    .toolbar-left { display:flex; align-items:center; gap:.75rem; }
-    .board-title { font-weight:800; font-size:1.1rem; color:#0f0a2e; }
-    .group-name { font-size:.85rem; font-weight:600; }
-    .toolbar-right { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    .kanban-board { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; flex:1; min-height:0; overflow-x:auto; }
-    @media(max-width:1200px) { .kanban-board { grid-template-columns:repeat(3,1fr); overflow-y:auto; } }
-    .kanban-col { background:#f9fafb; border-radius:12px; display:flex; flex-direction:column; min-height:200px; max-height:calc(100vh - 200px); }
-    .col-header { display:flex; justify-content:space-between; align-items:center; padding:.85rem 1rem; border-radius:12px 12px 0 0; border-bottom:2px solid var(--cc); background:#fff; }
-    .col-title-row { display:flex; align-items:center; gap:.5rem; }
-    .col-title { font-weight:700; font-size:.9rem; color:#0f0a2e; }
-    .col-badge { font-size:.75rem; font-weight:700; padding:.2rem .55rem; border-radius:20px; }
-    .col-body { flex:1; overflow-y:auto; padding:.75rem; display:flex; flex-direction:column; gap:.65rem; }
-    .ticket-card { background:#fff; border-radius:10px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.07); transition:all .2s; position:relative; overflow:hidden; }
-    .ticket-card:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,.12); }
-    .tc-priority-bar { height:3px; }
-    .tc-body { padding:.85rem; }
-    .tc-title { display:block; font-weight:600; font-size:.87rem; color:#0f0a2e; margin-bottom:.5rem; line-height:1.4; }
-    .tc-deadline { display:flex; align-items:center; gap:.3rem; font-size:.74rem; color:#9ca3af; margin-bottom:.5rem; }
-    .tc-deadline.overdue { color:#ef4444; }
-    .tc-footer { display:flex; justify-content:space-between; align-items:center; }
-    .tc-prio { font-size:.85rem; font-weight:600; }
-    .tc-unassigned { font-size:.74rem; color:#d1d5db; }
-    .col-empty { text-align:center; padding:1.5rem; color:#d1d5db; font-size:.8rem; border:2px dashed #e5e7eb; border-radius:8px; }
-    .field-label { font-weight:600; font-size:.875rem; color:#374151; }
+    :host ::ng-deep .p-selectbutton .p-button { font-size: 0.8rem; padding: 0.5rem 1rem; }
+    .kanban-drop-zone { min-height: 100px; }
+    .ticket-card:active { cursor: grabbing; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   `]
 })
 export class KanbanComponent implements OnInit {
@@ -188,6 +207,7 @@ export class KanbanComponent implements OnInit {
   filterMode = signal<'all' | 'mine' | 'unassigned' | 'high'>('all');
   showCreate = false;
   draggedTicketId: string | null = null;
+  localFilter: 'all' | 'mine' | 'unassigned' | 'high' = 'all';
 
   form = {
     titulo: '', descripcion: '', status: 'pendiente' as TicketStatus,
@@ -209,11 +229,11 @@ export class KanbanComponent implements OnInit {
     const mode = this.filterMode();
     if (mode === 'mine') return tickets.filter(t => t.asignadoA === uid);
     if (mode === 'unassigned') return tickets.filter(t => !t.asignadoA);
-    if (mode === 'high') return tickets.filter(t => ['critica','alta'].includes(t.prioridad));
+    if (mode === 'high') return tickets.filter(t => ['critica', 'alta'].includes(t.prioridad));
     return tickets;
   });
 
-  constructor(private route: ActivatedRoute, public router: Router, private ps: PermissionService, private msg: MessageService) {}
+  constructor(private route: ActivatedRoute, public router: Router, private ps: PermissionService, private msg: MessageService) { }
 
   ngOnInit() {
     this.groupId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -226,7 +246,7 @@ export class KanbanComponent implements OnInit {
 
   getPrioColor(p: TicketPriority) { return PRIORITY_MAP[p]?.color ?? '#9ca3af'; }
   getAssignee(uid: string | null) { return uid ? this.ps.getUserById(uid)?.nombreCompleto : null; }
-  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day:'2-digit', month:'short' }); }
+  formatDate(d: string) { return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }); }
   isOverdue(d: string) { return new Date(d) < new Date(); }
 
   onDragStart(event: DragEvent, t: Ticket) {

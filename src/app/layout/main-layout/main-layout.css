@@ -1,2 +1,33 @@
-.app-shell { display:flex; min-height:100vh; background:#f4f5f7; }
-.app-content { flex:1; overflow-y:auto; min-width:0; transition:margin-left .25s; }
+.app-shell {
+    background-color: var(--surface-ground);
+}
+
+.bg-card {
+    background-color: white;
+}
+
+header {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+main {
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar for main area */
+main::-webkit-scrollbar {
+    width: 8px;
+}
+
+main::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+main::-webkit-scrollbar-thumb {
+    background: var(--surface-300);
+    border-radius: 4px;
+}
+
+main::-webkit-scrollbar-thumb:hover {
+    background: var(--surface-400);
+}

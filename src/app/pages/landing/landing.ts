@@ -6,11 +6,12 @@ import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
 import { AvatarModule } from 'primeng/avatar';
+import { ChipModule } from 'primeng/chip';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [ButtonModule, ToolbarModule, CardModule, TagModule, DividerModule, AvatarModule],
+  imports: [ButtonModule, ToolbarModule, CardModule, TagModule, DividerModule, AvatarModule, ChipModule],
   templateUrl: './landing.html',
   styleUrl: './landing.css'
 })

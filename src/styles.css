@@ -5,8 +5,8 @@
 body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
 :root {
-  --primary: #6c47ff;
-  --primary-light: #e9d5ff;
-  --surface: #f4f5f7;
-  --text: #0f0a2e;
+  --primary: #0ea5e9;
+  --primary-light: #e0f2fe;
+  --surface: #f0f9ff;
+  --text: #0c1a2e;
 }
